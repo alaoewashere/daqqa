@@ -49384,16 +49384,31 @@ function safePushEndpoint(value) {
   }
 }
 var subscriptionSchema = external_exports.discriminatedUnion("platform", [
-  external_exports.object({ platform: external_exports.literal("web_push"), deviceId: external_exports.uuid(), locale: external_exports.enum(["ar", "en"]), subscription: external_exports.object({ endpoint: external_exports.string().max(4096).refine(safePushEndpoint), keys: external_exports.object({ p256dh: external_exports.string().regex(/^[A-Za-z0-9_-]{87}$/), auth: external_exports.string().regex(/^[A-Za-z0-9_-]{22}$/) }) }) }),
-  external_exports.object({ platform: external_exports.literal("ios_live_activity"), deviceId: external_exports.uuid(), locale: external_exports.enum(["ar", "en"]), token: external_exports.string().regex(/^[a-f0-9]{64,512}$/), target: external_exports.enum(["clip", "app"]) })
+  external_exports.object({ platform: external_exports.literal("web_push"), deviceId: external_exports.uuid(), locale: external_exports.enum(["ar", "en", "tr"]), subscription: external_exports.object({ endpoint: external_exports.string().max(4096).refine(safePushEndpoint), keys: external_exports.object({ p256dh: external_exports.string().regex(/^[A-Za-z0-9_-]{87}$/), auth: external_exports.string().regex(/^[A-Za-z0-9_-]{22}$/) }) }) }),
+  external_exports.object({ platform: external_exports.literal("ios_live_activity"), deviceId: external_exports.uuid(), locale: external_exports.enum(["ar", "en", "tr"]), token: external_exports.string().regex(/^[a-f0-9]{64,512}$/), target: external_exports.enum(["clip", "app"]) })
 ]);
 function pushPayload(o, locale) {
-  const ar = locale === "ar";
-  return { orderId: o.id, number: o.number, status: o.status, version: o.version, title: ar ? `${o.cafe_name_ar} \xB7 \u0637\u0644\u0628 #${o.number}` : `${o.cafe_name} \xB7 Order #${o.number}`, body: o.status === "ready" ? ar ? "\u0637\u0644\u0628\u0643 \u062C\u0627\u0647\u0632 \u0644\u0644\u0627\u0633\u062A\u0644\u0627\u0645!" : "Your order is ready for pickup!" : ar ? "\u062A\u0645 \u0625\u063A\u0644\u0627\u0642 \u0627\u0644\u0637\u0644\u0628. \u0634\u0643\u0631\u064B\u0627 \u0644\u0632\u064A\u0627\u0631\u062A\u0643." : "Order closed. Thanks for visiting.", url: `/o/${o.token}`, tag: `order-${o.id}` };
+  const lang = locale === "ar" ? "ar" : locale === "tr" ? "tr" : "en";
+  const cafe = lang === "ar" ? o.cafe_name_ar : o.cafe_name;
+  const title = lang === "ar" ? `${cafe} \xB7 \u0637\u0644\u0628 #${o.number}` : lang === "tr" ? `${cafe} \xB7 Sipari\u015F #${o.number}` : `${cafe} \xB7 Order #${o.number}`;
+  const messages = {
+    created: { ar: "\u062A\u0645 \u0627\u0633\u062A\u0644\u0627\u0645 \u0637\u0644\u0628\u0643.", en: "Your order has been received.", tr: "Sipari\u015Finiz al\u0131nd\u0131." },
+    preparing: { ar: "\u0646\u062D\u0636\u0651\u0631 \u0637\u0644\u0628\u0643 \u0628\u0643\u0644 \u062D\u0628 \u0648\u0639\u0646\u0627\u064A\u0629.", en: "We\u2019re preparing your order with care.", tr: "Sipari\u015Finizi \xF6zenle haz\u0131rl\u0131yoruz." },
+    ready: { ar: "\u0637\u0644\u0628\u0643 \u062C\u0627\u0647\u0632 \u0644\u0644\u0627\u0633\u062A\u0644\u0627\u0645!", en: "Your order is ready for pickup!", tr: "Sipari\u015Finiz teslim almaya haz\u0131r!" },
+    collected: { ar: "\u062A\u0645 \u0625\u063A\u0644\u0627\u0642 \u0627\u0644\u0637\u0644\u0628. \u0634\u0643\u0631\u064B\u0627 \u0644\u0632\u064A\u0627\u0631\u062A\u0643.", en: "Order closed. Thanks for visiting.", tr: "Sipari\u015F tamamland\u0131. Bizi tercih etti\u011Finiz i\xE7in te\u015Fekk\xFCrler." },
+    cancelled: { ar: "\u062A\u0645 \u0625\u0644\u063A\u0627\u0621 \u0627\u0644\u0637\u0644\u0628.", en: "Your order was cancelled.", tr: "Sipari\u015Finiz iptal edildi." },
+    expired: { ar: "\u0627\u0646\u062A\u0647\u062A \u0635\u0644\u0627\u062D\u064A\u0629 \u0631\u0627\u0628\u0637 \u0627\u0644\u0637\u0644\u0628.", en: "Your order link has expired.", tr: "Sipari\u015F ba\u011Flant\u0131n\u0131z\u0131n s\xFCresi doldu." }
+  };
+  return { orderId: o.id, number: o.number, status: o.status, version: o.version, title, body: messages[o.status]?.[lang] ?? messages[o.status]?.en ?? "", url: `/o/${o.token}`, tag: `order-${o.id}` };
 }
 function apnsPayload(o, locale) {
-  const end = ["collected", "cancelled", "expired"].includes(o.status), timestamp = o.push_timestamp ?? Math.floor(Date.parse(o.updated_at) / 1e3);
-  return { aps: { timestamp, event: end ? "end" : "update", "content-state": { status: o.status, updatedAt: timestamp, version: o.version }, ...end ? { "dismissal-date": 0 } : { "stale-date": timestamp + 900 }, ...o.status === "ready" ? { alert: { title: locale === "ar" ? "\u0637\u0644\u0628\u0643 \u062C\u0627\u0647\u0632!" : "Ready for pickup!", body: locale === "ar" ? `\u0637\u0644\u0628 #${o.number}` : `Order #${o.number}`, sound: "default" } } : {} } };
+  const lang = locale === "ar" ? "ar" : locale === "tr" ? "tr" : "en", end = ["collected", "cancelled", "expired"].includes(o.status), timestamp = o.push_timestamp ?? Math.floor(Date.parse(o.updated_at) / 1e3);
+  const labels = {
+    ready: { ar: "\u0637\u0644\u0628\u0643 \u062C\u0627\u0647\u0632 \u0644\u0644\u0627\u0633\u062A\u0644\u0627\u0645!", en: "Ready for pickup!", tr: "Sipari\u015Finiz teslim almaya haz\u0131r!" },
+    preparing: { ar: "\u0646\u062D\u0636\u0651\u0631 \u0637\u0644\u0628\u0643", en: "Preparing your order", tr: "Sipari\u015Finiz haz\u0131rlan\u0131yor" }
+  };
+  const message = labels[o.status];
+  return { aps: { timestamp, event: end ? "end" : "update", "content-state": { status: o.status, updatedAt: timestamp, version: o.version, notificationLocale: lang }, ...end ? { "dismissal-date": 0 } : { "stale-date": timestamp + 900 }, ...message ? { alert: { title: message[lang], body: lang === "ar" ? `\u0637\u0644\u0628 #${o.number}` : lang === "tr" ? `Sipari\u015F #${o.number}` : `Order #${o.number}`, ...o.status === "ready" ? { sound: "default" } : {} } } : {} } };
 }
 var retryDelay = (attempt, random = Math.random) => Math.min(6e4, 500 * 2 ** Math.min(attempt, 7)) * (0.75 + random() * 0.5);
 
@@ -49427,7 +49442,7 @@ var Apns = class {
     this.jwtAt = now;
     return this.jwt;
   }
-  async send(token, target, payload, ready) {
+  async send(token, target, payload, urgent) {
     if (!this.session || this.session.closed || this.session.destroyed) {
       this.session = connect(this.cfg.production ? "https://api.push.apple.com" : "https://api.sandbox.push.apple.com");
       this.session.on("error", () => {
@@ -49438,7 +49453,7 @@ var Apns = class {
     }
     const session = this.session;
     return new Promise((resolve, reject) => {
-      const req = session.request({ ":method": "POST", ":path": `/3/device/${token}`, authorization: `bearer ${this.bearer()}`, "apns-push-type": "liveactivity", "apns-topic": `${this.cfg.bundleId}${target === "clip" ? ".Clip" : ""}.push-type.liveactivity`, "apns-priority": ready ? "10" : "5", "apns-expiration": String(Math.floor(Date.now() / 1e3) + 600) });
+      const req = session.request({ ":method": "POST", ":path": `/3/device/${token}`, authorization: `bearer ${this.bearer()}`, "apns-push-type": "liveactivity", "apns-topic": `${this.cfg.bundleId}${target === "clip" ? ".Clip" : ""}.push-type.liveactivity`, "apns-priority": urgent ? "10" : "5", "apns-expiration": String(Math.floor(Date.now() / 1e3) + 600) });
       let status = 0;
       req.setTimeout(1e4, () => req.destroy(Error("APNS_TIMEOUT")));
       req.on("response", (h) => {
@@ -49470,7 +49485,7 @@ async function send(job) {
   let code = 0;
   let outcome = "failed";
   try {
-    const [{ data: o, error: oe }, { data: device, error: de }] = await Promise.all([db.from("orders").select("*,branches(tenants(name,name_ar))").eq("id", job.order_id).single(), db.from("devices").select("*").eq("id", job.device_id).single()]);
+    const [{ data: o, error: oe }, { data: device, error: de }] = await Promise.all([db.from("orders").select("*,branches(tenants(name,name_ar,notification_locale))").eq("id", job.order_id).single(), db.from("devices").select("*").eq("id", job.device_id).single()]);
     if (oe || de) throw Error("LOOKUP_FAILED");
     if (!device.active) {
       outcome = "gone";
@@ -49480,13 +49495,13 @@ async function send(job) {
       outcome = "superseded";
     } else {
       const sub = subscriptionSchema.parse(decrypt(device.encrypted_payload, process.env.DEVICE_ENCRYPTION_KEY));
-      const order = { ...o, cafe_name: o.branches.tenants.name, cafe_name_ar: o.branches.tenants.name_ar, updated_at: o.ended_at || o.ready_at || o.preparing_at || o.created_at };
+      const order = { ...o, cafe_name: o.branches.tenants.name, cafe_name_ar: o.branches.tenants.name_ar, notification_locale: o.branches.tenants.notification_locale, updated_at: o.ended_at || o.ready_at || o.preparing_at || o.created_at };
       if (sub.platform === "web_push") {
-        if (!["ready", "collected", "cancelled", "expired"].includes(o.status)) {
+        if (!["preparing", "ready", "collected", "cancelled", "expired"].includes(o.status)) {
           outcome = "superseded";
         } else {
           try {
-            const r = await import_web_push.default.sendNotification(sub.subscription, JSON.stringify(pushPayload(order, sub.locale)), { TTL: 600, urgency: o.status === "ready" ? "high" : "normal", topic: o.id.replaceAll("-", ""), timeout: 1e4 });
+            const r = await import_web_push.default.sendNotification(sub.subscription, JSON.stringify(pushPayload(order, order.notification_locale || sub.locale)), { TTL: 600, urgency: o.status === "ready" ? "high" : "normal", topic: o.id.replaceAll("-", ""), timeout: 1e4 });
             code = r.statusCode;
           } catch (e) {
             code = e.statusCode || 0;
@@ -49494,7 +49509,7 @@ async function send(job) {
         }
       } else {
         if (!apns) throw Error("APNS_NOT_CONFIGURED");
-        code = await apns.send(sub.token, sub.target, apnsPayload(order, sub.locale), o.status === "ready");
+        code = await apns.send(sub.token, sub.target, apnsPayload(order, order.notification_locale || sub.locale), ["ready", "preparing"].includes(o.status));
       }
       if (outcome !== "superseded") outcome = code >= 200 && code < 300 ? "accepted" : code === 404 || code === 410 ? "gone" : "failed";
     }
