@@ -2,7 +2,7 @@ import type {Metadata} from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Daqqa — Your service, in sync',
+  title: 'Daqqa',
   description: 'Daqqa keeps café orders in sync from preparation to pickup.',
   manifest: '/manifest.webmanifest',
   appleWebApp: {capable: true, title: 'Daqqa'},
