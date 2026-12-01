@@ -7,12 +7,14 @@
 - APNs timestamps are monotonic per order; web worker ignores older known versions. Ready notifications replace by order UUID, avoiding daily number collisions.
 - Device endpoint/token JSON is AES-256-GCM encrypted before database storage. Client/staff table access to device payloads is denied. Web Push destinations are allowlisted to prevent arbitrary server requests.
 - Re-ping requires staff branch access and is limited to once per 15 seconds per order.
+- Cafe owners choose Arabic, English, or Turkish during workspace setup. The preference localizes Web Push, APNs alerts, and the iPhone Live Activity status; existing cafes default to Arabic.
+- The Preparing state sends a quiet Web Push and updates the Live Activity with a quiet banner. Ready sends the alert with sound where the platform permits it; browser vibration is used where supported.
 - Provider acceptance does not prove that a phone displayed or sounded an alert. Exactly-once provider delivery is impossible across an accepted-send/crashed-worker boundary; notification tags suppress visible duplicates where supported.
 
 ## Runtime setup
 `services/dispatcher/.env.example` describes server secrets. The web server needs SUPABASE_SERVICE_ROLE_KEY (modern secret key also supported), DEVICE_ENCRYPTION_KEY and NEXT_PUBLIC_VAPID_PUBLIC_KEY. The dispatcher needs the same encryption key, matching VAPID public/private keys, and a contact URL in VAPID_SUBJECT. Generate once with scripts/generate-notification-secrets.mjs; it refuses accidental overwrite.
 
-After editing dispatcher code, run `node scripts/bundle-dispatcher.mjs` before deploying. This produces the dependency-bundled Node worker used by apps/web/dispatcher/Dockerfile. No secret is embedded. The Docker image runs as the non-root node user.
+After editing dispatcher code, run `node scripts/bundle-dispatcher.mjs` and commit the updated bundle before deploying. This produces the dependency-bundled Node worker used by apps/web/dispatcher/Dockerfile. No secret is embedded. The Docker image runs as the non-root node user.
 
 Vercel Daemons were selected because this account supports a Hobby daemon without a separate hosting account. The source brief's Fly/Railway worker remains compatible using services/dispatcher/Dockerfile. The configured Vercel worker is one 1Gi instance in hnd1, near the supplied Tokyo database.
 

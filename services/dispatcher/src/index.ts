@@ -6,19 +6,19 @@ webpush.setVapidDetails(process.env.VAPID_SUBJECT!,process.env.VAPID_PUBLIC_KEY!
 let stopping=false,lastPoll=0,lastCleanup=0;
 async function send(job:any){const start=Date.now();let code=0;let outcome='failed';
  try{
-  const [{data:o,error:oe},{data:device,error:de}]=await Promise.all([db.from('orders').select('*,branches(tenants(name,name_ar))').eq('id',job.order_id).single(),db.from('devices').select('*').eq('id',job.device_id).single()]);
+  const [{data:o,error:oe},{data:device,error:de}]=await Promise.all([db.from('orders').select('*,branches(tenants(name,name_ar,notification_locale))').eq('id',job.order_id).single(),db.from('devices').select('*').eq('id',job.device_id).single()]);
   if(oe||de)throw Error('LOOKUP_FAILED');
   if(!device.active){outcome='gone';throw Error('DEVICE_GONE')}
 
   if(o.version!==job.version){outcome='superseded'}else{
    const sub=subscriptionSchema.parse(decrypt(device.encrypted_payload,process.env.DEVICE_ENCRYPTION_KEY!));
-   const order:DeliveryOrder={...o,cafe_name:o.branches.tenants.name,cafe_name_ar:o.branches.tenants.name_ar,updated_at:o.ended_at||o.ready_at||o.preparing_at||o.created_at};
+   const order:DeliveryOrder={...o,cafe_name:o.branches.tenants.name,cafe_name_ar:o.branches.tenants.name_ar,notification_locale:o.branches.tenants.notification_locale,updated_at:o.ended_at||o.ready_at||o.preparing_at||o.created_at};
    if(sub.platform==='web_push'){
-    // Push subscriptions must always produce a visible notification; only send Ready and terminal states.
-    if(!['ready','collected','cancelled','expired'].includes(o.status)){outcome='superseded'}else{
-     try{const r=await webpush.sendNotification(sub.subscription,JSON.stringify(pushPayload(order,sub.locale)),{TTL:600,urgency:o.status==='ready'?'high':'normal',topic:o.id.replaceAll('-',''),timeout:10000});code=r.statusCode}catch(e:any){code=e.statusCode||0}
+    // Send a quiet Preparing update and the visible Ready/terminal messages.
+    if(!['preparing','ready','collected','cancelled','expired'].includes(o.status)){outcome='superseded'}else{
+     try{const r=await webpush.sendNotification(sub.subscription,JSON.stringify(pushPayload(order,order.notification_locale||sub.locale)),{TTL:600,urgency:o.status==='ready'?'high':'normal',topic:o.id.replaceAll('-',''),timeout:10000});code=r.statusCode}catch(e:any){code=e.statusCode||0}
     }
-   }else{if(!apns)throw Error('APNS_NOT_CONFIGURED');code=await apns.send(sub.token,sub.target,apnsPayload(order,sub.locale),o.status==='ready')}
+   }else{if(!apns)throw Error('APNS_NOT_CONFIGURED');code=await apns.send(sub.token,sub.target,apnsPayload(order,order.notification_locale||sub.locale),['ready','preparing'].includes(o.status))}
    if(outcome!=='superseded')outcome=code>=200&&code<300?'accepted':code===404||code===410?'gone':'failed';
   }
  }catch{/* Never log endpoint, token, order URL, payload or provider response body. */}

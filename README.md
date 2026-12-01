@@ -34,8 +34,9 @@ Original SVG logo and companion. Self-hosted Cairo Arabic subset extracted from 
 The visual identity now follows the supplied coral droplet reference: coral, terracotta, peach, cocoa and cream. `dist/logo.svg` is an editable droplet mark. `dist/daqqa-mascot.png` is transparent 3D-rendered artwork generated from the supplied reference, embedded in an SVG wrapper for live cafe-shirt text. CSS provides breathing, tap-to-wave and ready celebration with reduced-motion support. This is rendered artwork, not a GLB or rotatable 3D mesh. Existing local orders are preserved and the old palette migrates once. Browser checked Arabic dashboard, new mascot rendering, live Arabic shirt text, mascot interaction and theme/language switching.
 
 ## Production checkpoint — 1 December 2026
-- Next.js deployed to Vercel with Supabase Auth, isolated café onboarding, orders, QR handoff and customer status polling.
-- Four database migrations applied with RLS; encrypted device registration, transactional delivery jobs, retries, attempt logs, re-ping and worker-driven retention.
+- Next.js deployed to Vercel with Supabase Auth, isolated café onboarding, orders, QR handoff, customer status polling, and Arabic/English/Turkish UI and notifications.
+- Café onboarding stores a notification-language preference. Preparing sends a quiet update; Ready sends the alert notification.
+- Six database migrations applied with RLS; encrypted device registration, transactional delivery jobs, retries, attempt logs, re-ping and worker-driven retention.
 - Web Push service worker deployed. A real Chrome subscription received provider acceptance (HTTP 201, 368 ms sender latency) after its customer tab closed. After enabling Chrome notifications in macOS, the user confirmed the resent alert appeared with the tab closed (HTTP 201, 328 ms sender latency). This is not a p95 device-latency measurement.
 - Apple App and Clip IDs registered; AASA served publicly; SwiftUI App Clip/Live Activity source prepared. Xcode compilation, APNs key setup and iPhone testing are still required.
 - First staff account and full staff-console acceptance, Android device matrix, distributed public rate limits, real GLB avatar and remaining pilot hardening are pending.

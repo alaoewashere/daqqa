@@ -1,7 +1,7 @@
 'use client';
-import {useEffect,useState,useRef} from 'react';
-export default function NotifyButton({token,lang}:{token:string;lang:'ar'|'en'}){
- const [state,setState]=useState('loading'),[message,setMessage]=useState(''),[key,setKey]=useState('');const id=useRef('');const t=(a:string,e:string)=>lang==='ar'?a:e;
+import {useEffect,useState,useRef} from 'react';import {translate,type AppLocale} from '@/lib/i18n';
+export default function NotifyButton({token,lang}:{token:string;lang:AppLocale}){
+ const [state,setState]=useState('loading'),[message,setMessage]=useState(''),[key,setKey]=useState('');const id=useRef('');const t=(a:string,e:string)=>translate(lang,a,e);
  useEffect(()=>{let live=true;fetch(`/api/o/${token}/subscribe`).then(r=>r.json()).then(c=>{if(!live)return;setKey(c.publicKey||'');setState(c.webPush?'idle':'unconfigured')}).catch(()=>setState('error'));try{id.current=sessionStorage.getItem(`device-${token}`)||crypto.randomUUID();sessionStorage.setItem(`device-${token}`,id.current)}catch{id.current=crypto.randomUUID()}return()=>{live=false}},[token]);
  async function subscribe(){
   if(!('serviceWorker' in navigator)||!('PushManager' in window)){setMessage(t('على الآيفون، أضف الصفحة للشاشة الرئيسية وافتحها لتفعيل إشعارات الويب.','On iPhone, add this page to your Home Screen and open it to enable web notifications.'));return}

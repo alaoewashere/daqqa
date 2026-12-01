@@ -72,7 +72,9 @@ import ActivityKit
         #else
         let target = "app"
         #endif
-        let body: [String:String] = ["platform":"ios_live_activity", "deviceId":deviceID, "locale":Locale.current.language.languageCode?.identifier == "ar" ? "ar" : "en", "token":token.map { String(format: "%02x", $0) }.joined(), "target":target]
+        let preferredLocale = Locale.current.language.languageCode?.identifier ?? "en"
+        let deviceLocale = ["ar", "tr"].contains(preferredLocale) ? preferredLocale : "en"
+        let body: [String:String] = ["platform":"ios_live_activity", "deviceId":deviceID, "locale":deviceLocale, "token":token.map { String(format: "%02x", $0) }.joined(), "target":target]
         for attempt in 0..<5 {
             if Task.isCancelled { return }
             do {

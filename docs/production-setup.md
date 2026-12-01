@@ -1,7 +1,7 @@
 # Daqqa production foundation — setup
 
 ## Current status
-Live app: https://daqqa-ten.vercel.app. Next.js and notification worker are deployed. All four migrations in `infra/migrations` are applied. Thirteen tests, TypeScript and production build passed. A real Chrome Web Push registration produced HTTP 201 acceptance after the tab closed (368 ms sender latency); after enabling Chrome notifications in macOS, the user confirmed the resent alert appeared with the tab closed (328 ms sender latency). Android device testing remains pending.
+Live app: https://daqqa-ten.vercel.app. Next.js and notification worker are deployed. All six migrations in `infra/migrations` are applied. Thirteen tests, TypeScript and production build passed. A real Chrome Web Push registration produced HTTP 201 acceptance after the tab closed (368 ms sender latency); after enabling Chrome notifications in macOS, the user confirmed the resent alert appeared with the tab closed (328 ms sender latency). Android device testing remains pending.
 
 The existing chatgpt.site URL remains the design reference. Native iOS source is prepared but not compiled or device-tested. See `ios-setup.md`.
 
@@ -10,7 +10,7 @@ Project reference: `ehobnvmsrxjxvvifdrzk`.
 1. Review existing tables first; `infra/migrations/001_core.sql` is intended for a new, empty project.
 2. Apply the SQL once using the connected Supabase migration tool, or Supabase SQL Editor.
 3. Create the first staff user through Supabase Authentication → Users. Choose the password privately; never put it into chat or source code. No open signup page is provided.
-4. Sign into Daqqa and finish café onboarding. The authenticated user becomes owner of the newly created tenant only. Customer pages never need sign-in.
+4. Sign into Daqqa and finish café onboarding, including choosing the language for customer notifications (Arabic, English, or Turkish). The authenticated user becomes owner of the newly created tenant only. Customer pages never need sign-in.
 
 ## Local run
 Use Node.js 24 and pnpm 11.25.0.

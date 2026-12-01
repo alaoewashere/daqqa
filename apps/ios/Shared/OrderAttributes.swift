@@ -5,16 +5,31 @@ struct OrderAttributes: ActivityAttributes {
         let status: String
         let updatedAt: Int
         let version: Int
+        let notificationLocale: String?
+        init(status: String, updatedAt: Int, version: Int, notificationLocale: String? = nil) {
+            self.status = status
+            self.updatedAt = updatedAt
+            self.version = version
+            self.notificationLocale = notificationLocale
+        }
         var isReady: Bool { status == "ready" }
         var isEnded: Bool { ["collected", "cancelled", "expired"].contains(status) }
         var label: String {
             switch status {
-            case "ready": return String(localized: "Ready for pickup")
-            case "collected": return String(localized: "Collected")
-            case "cancelled": return String(localized: "Cancelled")
-            case "expired": return String(localized: "Expired")
-            case "created": return String(localized: "Order received")
-            default: return String(localized: "Preparing your order")
+            case "ready": return localized("جاهز للاستلام", "Ready for pickup", "Teslim almaya hazır")
+            case "collected": return localized("تم التسليم", "Collected", "Teslim edildi")
+            case "cancelled": return localized("تم الإلغاء", "Cancelled", "İptal edildi")
+            case "expired": return localized("انتهى الطلب", "Expired", "Süresi doldu")
+            case "created": return localized("تم استلام طلبك", "Order received", "Sipariş alındı")
+            default: return localized("نحضّر طلبك", "Preparing your order", "Siparişiniz hazırlanıyor")
+            }
+        }
+        private func localized(_ arabic: String, _ english: String, _ turkish: String) -> String {
+            switch notificationLocale ?? "" {
+            case "ar": return arabic
+            case "tr": return turkish
+            case "en": return english
+            default: return NSLocalizedString(english, comment: "")
             }
         }
     }
@@ -31,7 +46,8 @@ struct CustomerOrder: Decodable {
     let version: Int
     let cafe_name: String
     let cafe_name_ar: String
+    let notification_locale: String?
     let shirt_text: String
     let brand_primary: String
-    var state: OrderAttributes.ContentState { .init(status: status, updatedAt: Int(Date().timeIntervalSince1970), version: version) }
+    var state: OrderAttributes.ContentState { .init(status: status, updatedAt: Int(Date().timeIntervalSince1970), version: version, notificationLocale: notification_locale ?? "ar") }
 }

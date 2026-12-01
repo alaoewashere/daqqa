@@ -6,7 +6,7 @@ export const canTransition=(from:Status,to:Status)=>transitions[from].includes(t
 export const terminal=(status:Status)=>['collected','cancelled','expired'].includes(status);
 export const newOrderSchema=z.object({branchId:z.uuid(),idempotencyKey:z.uuid()});
 export const transitionSchema=z.object({to:statusSchema,idempotencyKey:z.uuid(),expectedVersion:z.number().int().positive()});
-export const onboardingSchema=z.object({name:z.string().trim().min(2).max(60),nameAr:z.string().trim().min(2).max(60),branch:z.string().trim().min(2).max(60),timezone:z.string().refine(v=>{try{Intl.DateTimeFormat('en',{timeZone:v});return true}catch{return false}},'Invalid timezone')});
+export const onboardingSchema=z.object({name:z.string().trim().min(2).max(60),nameAr:z.string().trim().min(2).max(60),branch:z.string().trim().min(2).max(60),timezone:z.string().refine(v=>{try{Intl.DateTimeFormat('en',{timeZone:v});return true}catch{return false}},'Invalid timezone'),notificationLocale:z.enum(['ar','en','tr'])});
 export const tokenSchema=z.string().regex(/^[a-f0-9]{64}$/);
 export type Order={id:string;branch_id:string;number:number;token:string;status:Status;version:number;created_at:string;ready_at:string|null;expires_at:string};
-export type CustomerOrder={id:string;number:number;status:Status;version:number;created_at:string;expires_at:string;cafe_name:string;cafe_name_ar:string;shirt_text:string;brand_primary:string;branch_name:string};
+export type CustomerOrder={id:string;number:number;status:Status;version:number;created_at:string;expires_at:string;cafe_name:string;cafe_name_ar:string;notification_locale?:string;shirt_text:string;brand_primary:string;branch_name:string};
