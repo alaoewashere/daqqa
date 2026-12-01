@@ -1,0 +1,2 @@
+import {tokenSchema,type CustomerOrder} from '@daqqa/contract';import {publicClient,configured} from './supabase';
+export async function customerOrder(token:string):Promise<CustomerOrder|null>{if(!configured())throw new Error('SETUP_REQUIRED');if(!tokenSchema.safeParse(token).success)return null;const {data,error}=await publicClient().rpc('customer_order',{p_token:token});if(error)throw new Error('ORDER_UNAVAILABLE');return data as CustomerOrder|null}

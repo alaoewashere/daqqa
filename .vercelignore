@@ -1,0 +1,17 @@
+.git
+.sites
+.openai
+**/node_modules
+**/.next
+**/.env
+**/.env.*
+**/*.p8
+apps/ios
+dist
+docs
+infra
+services
+scripts
+.github
+
+.sites-runtime

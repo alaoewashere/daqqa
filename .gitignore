@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.env
+.env.*
+!.env.example
+.vercel/
+*.tsbuildinfo
+.sites-*
+**/*.p8
+apps/ios/Generated/
+apps/ios/*.xcodeproj/
+apps/ios/build/
+.vercel
+.env*
+
+!**/.env.example

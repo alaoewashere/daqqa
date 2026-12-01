@@ -1,0 +1,110 @@
+name: Daqqa
+options:
+  deploymentTarget:
+    iOS: '16.2'
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    DEVELOPMENT_TEAM: PNRU9TBN6A
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: '1'
+    DAQQA_ORIGIN: https://daqqa-ten.vercel.app
+    DAQQA_DOMAIN: daqqa-ten.vercel.app
+    DAQQA_BUNDLE: com.alihussen.daqqa
+    APS_ENVIRONMENT: development
+targets:
+  Daqqa:
+    type: application
+    platform: iOS
+    sources: [App, Shared, Assets.xcassets, Localization]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(DAQQA_BUNDLE)
+    info:
+      path: Generated/App-Info.plist
+      properties:
+        CFBundleDisplayName: Daqqa
+        NSSupportsLiveActivities: true
+        DaqqaOrigin: $(DAQQA_ORIGIN)
+        UILaunchScreen: {}
+    entitlements:
+      path: Generated/App.entitlements
+      properties:
+        aps-environment: $(APS_ENVIRONMENT)
+        com.apple.developer.associated-domains: ['applinks:$(DAQQA_DOMAIN)', 'appclips:$(DAQQA_DOMAIN)']
+        com.apple.developer.associated-appclip-app-identifiers: ['$(AppIdentifierPrefix)$(DAQQA_BUNDLE).Clip']
+    dependencies:
+      - target: DaqqaClip
+        embed: true
+      - target: DaqqaWidget
+        embed: true
+  DaqqaClip:
+    type: application.on-demand-install-capable
+    platform: iOS
+    sources: [Clip, Shared, Assets.xcassets, Localization]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(DAQQA_BUNDLE).Clip
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: APPCLIP
+    info:
+      path: Generated/Clip-Info.plist
+      properties:
+        CFBundleDisplayName: Daqqa
+        NSSupportsLiveActivities: true
+        DaqqaOrigin: $(DAQQA_ORIGIN)
+        NSAppClip:
+          NSAppClipRequestEphemeralUserNotification: false
+          NSAppClipRequestLocationConfirmation: false
+        UILaunchScreen: {}
+    entitlements:
+      path: Generated/Clip.entitlements
+      properties:
+        aps-environment: $(APS_ENVIRONMENT)
+        com.apple.developer.on-demand-install-capable: true
+        com.apple.developer.parent-application-identifiers: ['$(AppIdentifierPrefix)$(DAQQA_BUNDLE)']
+        com.apple.developer.associated-domains: ['appclips:$(DAQQA_DOMAIN)', 'applinks:$(DAQQA_DOMAIN)']
+    dependencies:
+      - target: DaqqaClipWidget
+        embed: true
+  DaqqaWidget:
+    type: app-extension
+    platform: iOS
+    sources: [Widget, Shared/OrderAttributes.swift, Assets.xcassets, Localization]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(DAQQA_BUNDLE).Widget
+    info:
+      path: Generated/Widget-Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  DaqqaClipWidget:
+    type: app-extension
+    platform: iOS
+    sources: [Widget, Shared/OrderAttributes.swift, Assets.xcassets, Localization]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(DAQQA_BUNDLE).Clip.Widget
+    info:
+      path: Generated/ClipWidget-Info.plist
+      properties:
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Generated/ClipWidget.entitlements
+      properties:
+        com.apple.developer.on-demand-install-capable: true
+
+  DaqqaTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: Daqqa
+schemes:
+  Daqqa:
+    build:
+      targets:
+        Daqqa: all
+    test:
+      targets: [DaqqaTests]
+  DaqqaClip:
+    build:
+      targets:
+        DaqqaClip: all

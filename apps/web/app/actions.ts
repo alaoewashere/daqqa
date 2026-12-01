@@ -1,0 +1,5 @@
+'use server';
+import {redirect} from 'next/navigation';import {supabase,configured} from '@/lib/supabase';import {onboardingSchema} from '@daqqa/contract';
+export async function signIn(form:FormData){if(!configured())redirect('/login?error=setup');const email=String(form.get('email')||'').trim(),password=String(form.get('password')||'');if(!email||!password)redirect('/login?error=credentials');const db=await supabase();const {error}=await db.auth.signInWithPassword({email,password});if(error)redirect('/login?error=credentials');redirect('/')}
+export async function signOut(){const db=await supabase();await db.auth.signOut();redirect('/login')}
+export async function onboard(form:FormData){const parsed=onboardingSchema.safeParse(Object.fromEntries(form));if(!parsed.success)redirect('/onboarding?error=invalid');const db=await supabase();const {data:{user}}=await db.auth.getUser();if(!user)redirect('/login');const {name,nameAr,branch,timezone}=parsed.data;const {error}=await db.rpc('onboard_cafe',{p_name:name,p_name_ar:nameAr,p_branch:branch,p_timezone:timezone});if(error)redirect('/onboarding?error=database');redirect('/')}

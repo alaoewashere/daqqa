@@ -1,0 +1,16 @@
+{
+  "name": "daqqa",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "dev": "pnpm --filter @daqqa/web dev",
+    "build": "pnpm --filter @daqqa/web build",
+    "typecheck": "pnpm --filter @daqqa/web typecheck && pnpm --filter @daqqa/dispatcher exec tsc --noEmit",
+    "test": "node --import tsx --test packages/contract/src/*.test.ts infra/tests/*.test.ts && pnpm --filter @daqqa/dispatcher test"
+  },
+  "devDependencies": {
+    "tsx": "^4.20.0",
+    "@electric-sql/pglite": "^0.3.14",
+    "typescript": "^5.9.0"
+  }
+}

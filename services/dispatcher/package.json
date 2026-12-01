@@ -1,0 +1,1 @@
+{"name":"@daqqa/dispatcher","private":true,"type":"module","scripts":{"start":"tsx src/index.ts","test":"node --import tsx --test src/*.test.ts"},"dependencies":{"@daqqa/delivery":"workspace:*","@supabase/supabase-js":"2.119.2","web-push":"3.6.7","tsx":"^4.20.0"},"devDependencies":{"@types/web-push":"^3.6.4","@types/node":"^24.0.0"}}
