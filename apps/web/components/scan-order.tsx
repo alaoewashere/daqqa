@@ -2,9 +2,15 @@
 import {useState} from 'react';
 import type {AppLocale} from '@/lib/i18n';
 export default function ScanOrder({lang='ar'}:{lang?:AppLocale}) {
- const [busy,setBusy]=useState(false),[error,setError]=useState('');
+ type ScanError='decode'|'image'|'link';
+ const [busy,setBusy]=useState(false),[error,setError]=useState<ScanError|null>(null);
+ const scanErrors:Record<AppLocale,Record<ScanError,string>>={
+ ar:{decode:'لم نتمكن من قراءة كود Daqqa. التقط صورة واضحة للكود كاملًا وحاول مجددًا.',image:'تعذّر فتح الصورة. اختر صورة بصيغة JPEG أو PNG وحاول مجددًا.',link:'الكود مقروء، لكنه ليس رابط طلب من موقع Daqqa الحالي.'},
+ en:{decode:'Could not read a Daqqa QR. Take a clear photo of the whole code and retry.',image:'Could not open this image. Choose a JPEG or PNG photo and retry.',link:'The QR was read, but it is not an order link from this Daqqa site.'},
+ tr:{decode:'Daqqa QR kodu okunamadı. Kodun tamamının net bir fotoğrafını çekip tekrar deneyin.',image:'Görsel açılamadı. JPEG veya PNG fotoğrafı seçip tekrar deneyin.',link:'QR okundu, ancak bu Daqqa sitesine ait bir sipariş bağlantısı değil.'}
+ };
  const copy={ar:['مسح طلب جديد','صوّر كود الطلب الجديد أو اختر صورته. يمكنك استخدام نفس أيقونة Daqqa في كل زيارة.','لم نتمكن من قراءة كود Daqqa. التقط صورة واضحة للكود كاملًا وحاول مجددًا.','جارٍ قراءة الكود…'],en:['Scan new order','Photograph the new order QR or choose its image. Use this same Daqqa icon on every visit.','Could not read a Daqqa QR. Take a clear photo of the whole code and retry.','Reading QR…'],tr:['Yeni siparişi tara','Yeni sipariş QR kodunun fotoğrafını çekin veya seçin. Her ziyaretinizde aynı Daqqa simgesini kullanın.','Daqqa QR kodu okunamadı. Kodun tamamının net bir fotoğrafını çekip tekrar deneyin.','QR okunuyor…']}[lang];
- async function scan(file?:File){if(!file)return;setBusy(true);setError('');let src='';try{
+ async function scan(file?:File){if(!file)return;setBusy(true);setError(null);let src='';try{
  const {default:jsQR}=await import('jsqr');
  src=URL.createObjectURL(file);const img=new Image();
  await new Promise<void>((resolve,reject)=>{img.onload=()=>resolve();img.onerror=()=>reject(new Error('image'));img.src=src});
@@ -28,10 +34,6 @@ export default function ScanOrder({lang='ar'}:{lang?:AppLocale}) {
  if(url.origin!==location.origin||!/^\/o\/[a-f0-9]{64}\/?$/.test(url.pathname))throw Error('link');
 
  location.assign(url.pathname);
- }catch(e){const kind=e instanceof Error?e.message:'unknown';const details={
- ar:{image:'تعذّر فتح الصورة. اختر صورة بصيغة JPEG أو PNG وحاول مجددًا.',link:'الكود مقروء، لكنه ليس رابط طلب من موقع Daqqa الحالي.'},
- en:{image:'Could not open this image. Choose a JPEG or PNG photo and retry.',link:'The QR was read, but it is not an order link from this Daqqa site.'},
- tr:{image:'Görsel açılamadı. JPEG veya PNG fotoğrafı seçip tekrar deneyin.',link:'QR okundu, ancak bu Daqqa sitesine ait bir sipariş bağlantısı değil.'}
- }[lang];setError(kind==='image'?details.image:kind==='link'?details.link:copy[2])}finally{if(src)URL.revokeObjectURL(src);setBusy(false)}}
- return <section style={{marginBlock:20}}><label className="button full" style={{cursor:busy?'wait':'pointer'}}>{busy?copy[3]:copy[0]}<input type="file" accept="image/*" capture="environment" disabled={busy} style={{position:'absolute',width:1,height:1,opacity:0}} onChange={e=>{void scan(e.target.files?.[0]);e.target.value=''}}/></label><p className="small" style={{marginTop:8}}>{copy[1]}</p>{error&&<p role="alert" className="error">{error}</p>}</section>
+ }catch(e){const kind=e instanceof Error?e.message:'unknown';setError(kind==='image'?'image':kind==='link'?'link':'decode')}finally{if(src)URL.revokeObjectURL(src);setBusy(false)}}
+ return <section style={{marginBlock:20}}><label className="button full" style={{cursor:busy?'wait':'pointer'}}>{busy?copy[3]:copy[0]}<input type="file" accept="image/*" capture="environment" disabled={busy} style={{position:'absolute',width:1,height:1,opacity:0}} onChange={e=>{void scan(e.target.files?.[0]);e.target.value=''}}/></label><p className="small" style={{marginTop:8}}>{copy[1]}</p>{error&&<p role="alert" className="error">{scanErrors[lang][error]}</p>}</section>
 }
