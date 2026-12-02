@@ -49395,7 +49395,7 @@ function pushPayload(o, locale) {
     created: { ar: "\u062A\u0645 \u0627\u0633\u062A\u0644\u0627\u0645 \u0637\u0644\u0628\u0643.", en: "Your order has been received.", tr: "Sipari\u015Finiz al\u0131nd\u0131." },
     preparing: { ar: "\u0646\u062D\u0636\u0651\u0631 \u0637\u0644\u0628\u0643 \u0628\u0643\u0644 \u062D\u0628 \u0648\u0639\u0646\u0627\u064A\u0629.", en: "We\u2019re preparing your order with care.", tr: "Sipari\u015Finizi \xF6zenle haz\u0131rl\u0131yoruz." },
     ready: { ar: "\u0637\u0644\u0628\u0643 \u062C\u0627\u0647\u0632 \u0644\u0644\u0627\u0633\u062A\u0644\u0627\u0645!", en: "Your order is ready for pickup!", tr: "Sipari\u015Finiz teslim almaya haz\u0131r!" },
-    collected: { ar: "\u062A\u0645 \u0625\u063A\u0644\u0627\u0642 \u0627\u0644\u0637\u0644\u0628. \u0634\u0643\u0631\u064B\u0627 \u0644\u0632\u064A\u0627\u0631\u062A\u0643.", en: "Order closed. Thanks for visiting.", tr: "Sipari\u015F tamamland\u0131. Bizi tercih etti\u011Finiz i\xE7in te\u015Fekk\xFCrler." },
+    collected: { ar: "تم استلام الطلب ، شكرا لزيارتك", en: "Order closed. Thanks for visiting.", tr: "Sipari\u015F tamamland\u0131. Bizi tercih etti\u011Finiz i\xE7in te\u015Fekk\xFCrler." },
     cancelled: { ar: "\u062A\u0645 \u0625\u0644\u063A\u0627\u0621 \u0627\u0644\u0637\u0644\u0628.", en: "Your order was cancelled.", tr: "Sipari\u015Finiz iptal edildi." },
     expired: { ar: "\u0627\u0646\u062A\u0647\u062A \u0635\u0644\u0627\u062D\u064A\u0629 \u0631\u0627\u0628\u0637 \u0627\u0644\u0637\u0644\u0628.", en: "Your order link has expired.", tr: "Sipari\u015F ba\u011Flant\u0131n\u0131z\u0131n s\xFCresi doldu." }
   };
