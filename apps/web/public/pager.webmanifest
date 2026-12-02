@@ -1,0 +1,1 @@
+{"id": "/pager", "name": "Daqqa \u2014 Digital Pager", "short_name": "Daqqa", "start_url": "/pager", "scope": "/", "display": "standalone", "background_color": "#FFF9F1", "theme_color": "#F66A50", "icons": [{"src": "/daqqa-mascot.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any"}]}

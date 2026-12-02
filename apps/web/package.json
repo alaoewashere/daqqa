@@ -9,20 +9,21 @@
   },
   "dependencies": {
     "@daqqa/contract": "workspace:*",
+    "@daqqa/delivery": "workspace:*",
     "@supabase/ssr": "^0.8.0",
     "@supabase/supabase-js": "^2.95.0",
+    "jsqr": "^1.4.0",
     "next": "^16.1.0",
+    "qrcode": "^1.5.4",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "qrcode": "^1.5.4",
-    "zod": "^4.1.0",
-    "@daqqa/delivery": "workspace:*"
+    "zod": "^4.1.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "@types/qrcode": "^1.5.5",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
-    "@types/qrcode": "^1.5.5",
     "typescript": "^5.9.0"
   }
 }

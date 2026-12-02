@@ -6,11 +6,11 @@ export async function GET(_request:Request,{params}:{params:Promise<{token:strin
  const {token}=await params;
  const orderUrl=`/o/${encodeURIComponent(token)}`;
  return NextResponse.json({
-  id:orderUrl,
+  id:'/pager',
   name:'Daqqa — Digital Pager',
   short_name:'Daqqa',
   start_url:orderUrl,
-  scope:orderUrl,
+  scope:'/',
   display:'standalone',
   background_color:'#FFF9F1',
   theme_color:'#F66A50',
