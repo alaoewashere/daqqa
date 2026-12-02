@@ -31,7 +31,7 @@ begin
 end; $$;
 
 revoke execute on function public.onboard_cafe_with_locale(text,text,text,text,text) from public,anon,authenticated;
-grant execute on function public.onboard_cafe(text,text,text,text,text) to authenticated;
+grant execute on function public.onboard_cafe_with_locale(text,text,text,text,text) to authenticated;
 
 create or replace function public.customer_order(p_token text) returns jsonb
 language sql stable security definer set search_path='' as $$

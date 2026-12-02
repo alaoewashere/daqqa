@@ -25,3 +25,11 @@ Live progress: daqqa_core applied to the supplied Supabase project; RLS and rest
 4. Test payloads, device limits, job claims, replay and lifecycle. Deploy once hosting credentials are available.
 5. Run signed device acceptance before describing background delivery as verified.
 Risks: Linux executor cannot run Xcode; Apple account reachable in Chrome, Vercel sign-in pending. Provider acceptance is distinct from device receipt; silent mode/Focus applies.
+
+## Post-collection reviews and analytics (2026-12-02)
+- [x] Anonymous review persistence with RLS, one review per collected order, daily aggregate retention.
+- [x] Three-language stars/tags flow, equal mascot response, optional Google review invitation.
+- [x] Branch dashboard with six metrics, daily chart, recent reviews and owner Google URL setting.
+- [x] Typecheck, production build, database isolation/idempotency/retention tests.
+- [ ] Verify deployed customer flow on physical iPhone and Android after owner adds Google link.
+Assumptions: Google referrals mean link clicks; notification metric means provider acceptance. No historical data fabrication. Existing order-link expiry remains unchanged.

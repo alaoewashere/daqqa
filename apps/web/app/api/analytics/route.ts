@@ -1,0 +1,2 @@
+import {z} from 'zod';import {json,staffContext} from '@/lib/http';
+export async function GET(request:Request){const c=await staffContext();if(c.error)return c.error;const branch=z.uuid().safeParse(new URL(request.url).searchParams.get('branch'));if(!branch.success)return json({error:'INVALID_INPUT'},400);const {data,error}=await c.db.rpc('branch_review_analytics',{p_branch:branch.data});return error?json({error:'ANALYTICS_UNAVAILABLE'},403):json(data)}

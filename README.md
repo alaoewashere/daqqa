@@ -43,3 +43,14 @@ The visual identity now follows the supplied coral droplet reference: coral, ter
 - See [notification operations](docs/notifications.md) and [iPhone setup](docs/ios-setup.md). Do not commit local environment files or APNs keys.
 
 Run `pnpm test`, `pnpm typecheck`, `pnpm build`. Rebuild the deployment worker with `node scripts/bundle-dispatcher.mjs` after changing dispatcher or delivery-package source.
+
+### Customer reviews and branch analytics
+After **Collected**, the customer can leave an anonymous 1–5-star Daqqa review and optional feedback tags, or skip. A gentle mascot reaction treats every rating equally and respects reduced motion. If configured, the café's Google review invitation follows every rating and Skip; no Google review is posted automatically.
+
+Owners: open **Reviews & analytics** below **Recent completed**, choose the branch, and save its HTTPS Google review link. Until a link is saved, customers see a thank-you after their Daqqa review. Arabic, English and Turkish are supported throughout.
+
+The dashboard shows the last 30 branch-local calendar days: orders, preparation (Preparing → Ready), pickup (Ready → Collected), provider acceptance per delivery job, average Daqqa rating, unique order-level Google link visits, daily orders, and the latest 50 reviews. Provider acceptance is not confirmed device delivery; a Google click is not proof of a posted review. Unknown averages display a dash. Old deleted orders cannot be reconstructed; totals start with currently retained orders and new activity.
+
+Migration `infra/migrations/20261202184442_reviews_analytics.sql` adds RLS-protected anonymous daily totals and reviews. Review submissions require a valid collected-order token within 24 hours and are immutable/idempotent. Existing five-minute page access and 24-hour order deletion are unchanged. Already-open collected pages can submit during the 24-hour review window. Reviews lose their order reference on cleanup; rating/tags and aggregate totals persist without customer names, contact details or tokens. The server-only review RPC is not callable by anonymous or authenticated clients directly. Existing server Supabase credentials are reused; no new secrets.
+
+Validation: `pnpm test`, `pnpm typecheck`, `pnpm build`. Real iPhone and Android review flows still require device verification after deployment. Human setup: save each branch's own Google review link, then test a fresh collected order. No worker bundle rebuild is required for this feature.
