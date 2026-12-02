@@ -15,7 +15,7 @@ export function pushPayload(o:DeliveryOrder,locale:string){
   created:{ar:'تم استلام طلبك.',en:'Your order has been received.',tr:'Siparişiniz alındı.'},
   preparing:{ar:'نحضّر طلبك بكل حب وعناية.',en:'We’re preparing your order with care.',tr:'Siparişinizi özenle hazırlıyoruz.'},
   ready:{ar:'طلبك جاهز للاستلام!',en:'Your order is ready for pickup!',tr:'Siparişiniz teslim almaya hazır!'},
-  collected:{ar:'تم إغلاق الطلب. شكرًا لزيارتك.',en:'Order closed. Thanks for visiting.',tr:'Sipariş tamamlandı. Bizi tercih ettiğiniz için teşekkürler.'},
+  collected:{ar:'تم استلام الطلب ، شكرا لزيارتك',en:'Order closed. Thanks for visiting.',tr:'Sipariş tamamlandı. Bizi tercih ettiğiniz için teşekkürler.'},
   cancelled:{ar:'تم إلغاء الطلب.',en:'Your order was cancelled.',tr:'Siparişiniz iptal edildi.'},
   expired:{ar:'انتهت صلاحية رابط الطلب.',en:'Your order link has expired.',tr:'Sipariş bağlantınızın süresi doldu.'}
  };
