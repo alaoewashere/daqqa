@@ -15,6 +15,7 @@ struct OrderLiveActivity: Widget {
                         .scaledToFit()
                         .frame(width: 34, height: 34)
                         .accessibilityLabel("Daqqa")
+                        .environment(\.layoutDirection, .leftToRight)
                 }
 
                 DynamicIslandExpandedRegion(.trailing, priority: 1) {
@@ -23,6 +24,7 @@ struct OrderLiveActivity: Widget {
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
+                        .environment(\.layoutDirection, .leftToRight)
                 }
 
                 DynamicIslandExpandedRegion(.center, priority: 2) {
@@ -44,12 +46,14 @@ struct OrderLiveActivity: Widget {
                     .scaledToFit()
                     .frame(width: 22, height: 22)
                     .accessibilityLabel("Daqqa")
+                    .environment(\.layoutDirection, .leftToRight)
             } compactTrailing: {
                 Text("#\(context.attributes.number)")
                     .font(.system(size: 14, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
+                    .environment(\.layoutDirection, .leftToRight)
             } minimal: {
                 Image("Mascot")
                     .resizable()
@@ -87,6 +91,7 @@ private struct LockScreenOrderActivity: View {
                         .monospacedDigit()
                 }
             }
+            .environment(\.layoutDirection, .leftToRight)
 
             ElapsedOrderClock(state: context.state)
                 .font(.system(size: 42, weight: .semibold, design: .rounded))
@@ -115,10 +120,18 @@ private struct ElapsedOrderClock: View {
 
     var body: some View {
         if let endedAt = state.endedAtDate {
-            Text(timerInterval: state.startedAtDate...endedAt, countsDown: false, showsHours: true)
+            Text(verbatim: Self.duration(from: state.startedAtDate, to: endedAt))
         } else {
             Text(state.startedAtDate, style: .timer)
         }
+    }
+
+    private static func duration(from start: Date, to end: Date) -> String {
+        let seconds = max(0, Int(end.timeIntervalSince(start)))
+        let hours = seconds / 3_600
+        let minutes = (seconds % 3_600) / 60
+        let remainder = seconds % 60
+        return String(format: "%02d:%02d:%02d", hours, minutes, remainder)
     }
 }
 
@@ -127,14 +140,14 @@ private struct ActivityStepTracker: View {
     let island: Bool
 
     private var circleSize: CGFloat { island ? 30 : 36 }
-    private var labelSize: CGFloat { island ? 10 : 12 }
+    private var labelSize: CGFloat { island ? 9 : 12 }
     private var labels: [String] {
         [state.preparingLabel, state.readyLabel, state.deliveredLabel]
     }
     private let icons = ["cup.and.saucer.fill", "bag.fill", "checkmark"]
 
     var body: some View {
-        HStack(alignment: .top, spacing: island ? 5 : 8) {
+        HStack(alignment: .top, spacing: island ? 4 : 8) {
             step(0)
             connector(after: 0)
             step(1)
@@ -167,9 +180,9 @@ private struct ActivityStepTracker: View {
                 .font(.system(size: labelSize, weight: isCurrent ? .semibold : .medium))
                 .foregroundColor(DaqqaActivityPalette.ink)
                 .lineLimit(2)
-                .minimumScaleFactor(0.75)
+                .minimumScaleFactor(0.7)
                 .multilineTextAlignment(.center)
-                .frame(maxWidth: island ? 96 : 110)
+                .frame(maxWidth: island ? 76 : 110)
         }
         .frame(maxWidth: .infinity)
     }
@@ -177,7 +190,7 @@ private struct ActivityStepTracker: View {
     private func connector(after index: Int) -> some View {
         Capsule()
             .fill(index < state.currentStep ? DaqqaActivityPalette.orange.opacity(0.55) : DaqqaActivityPalette.inactive)
-            .frame(maxWidth: island ? 34 : 46)
+            .frame(maxWidth: island ? 28 : 46)
             .frame(height: 3)
             .padding(.top, circleSize / 2 - 1.5)
             .accessibilityHidden(true)
