@@ -12,13 +12,13 @@ async function send(job:any){const start=Date.now();let code=0;let outcome='fail
 
   if(o.version!==job.version){outcome='superseded'}else{
    const sub=subscriptionSchema.parse(decrypt(device.encrypted_payload,process.env.DEVICE_ENCRYPTION_KEY!));
-   const order:DeliveryOrder={...o,cafe_name:o.branches.tenants.name,cafe_name_ar:o.branches.tenants.name_ar,notification_locale:o.branches.tenants.notification_locale,updated_at:o.ended_at||o.ready_at||o.preparing_at||o.created_at,tracking_started_at:sub.platform==='ios_live_activity'?sub.startedAt:undefined};
+   const order:DeliveryOrder={...o,cafe_name:o.branches.tenants.name,cafe_name_ar:o.branches.tenants.name_ar,notification_locale:o.branches.tenants.notification_locale,updated_at:o.ended_at||o.ready_at||o.preparing_at||o.created_at};
    if(sub.platform==='web_push'){
     // Send a quiet Preparing update and the visible Ready/terminal messages.
     if(!['preparing','ready','collected','cancelled','expired'].includes(o.status)){outcome='superseded'}else{
      try{const r=await webpush.sendNotification(sub.subscription,JSON.stringify(pushPayload(order,order.notification_locale||sub.locale)),{TTL:600,urgency:o.status==='ready'?'high':'normal',topic:o.id.replaceAll('-',''),timeout:10000});code=r.statusCode}catch(e:any){code=e.statusCode||0}
     }
-   }else{if(!apns)throw Error('APNS_NOT_CONFIGURED');code=await apns.send(sub.token,sub.target,apnsPayload(order,order.notification_locale||sub.locale,sub.startedAt),['ready','preparing'].includes(o.status))}
+   }else{if(!apns)throw Error('APNS_NOT_CONFIGURED');code=await apns.send(sub.token,sub.target,apnsPayload(order,order.notification_locale||sub.locale),['ready','preparing'].includes(o.status))}
    if(outcome!=='superseded')outcome=code>=200&&code<300?'accepted':code===404||code===410?'gone':'failed';
   }
  }catch{/* Never log endpoint, token, order URL, payload or provider response body. */}
@@ -30,4 +30,5 @@ async function send(job:any){const start=Date.now();let code=0;let outcome='fail
  console.log(JSON.stringify({event:'provider_result',status:outcome,code,attempt:job.attempt,latency_ms:Date.now()-start}));
 }
 async function loop(){while(!stopping){try{if(Date.now()-lastCleanup>60000){const r=await db.rpc('cleanup_orders');if(!r.error)lastCleanup=Date.now()}const {data,error}=await db.rpc('claim_deliveries',{p_limit:20});if(error)throw error;lastPoll=Date.now();await Promise.all((data||[]).map(send))}catch{console.error(JSON.stringify({event:'poll_failed'}))}await new Promise(r=>setTimeout(r,250))}}
-const server=createServer((req,res)=>{if(req.url!=='/health'){res.writeHead(404).end();return}res.writeHead(Date.now()-lastPoll<30000?200:503,{'Content-Type':'application/json'}).end(JSON.stringify({ok:Date.now()-lastPoll<30000}))});server.listen(Number(process.env.PORT||8080),'0.0.0.0');for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>{stopping=true;server.close();apns?.close()});void loop();
+const server=createServer((req,res)=>{if(req.url!=='/health'){res.writeHead(404).end();return}res.writeHead(Date.now()-lastPoll<30000?200:503,{'Content-Type':'application/json'}).end(JSON.stringify({ok:Date.now()-lastPoll<30000}))});server.listen(Number(process.env.PORT||8080),'0.0.0.0');
+for(const signal of ['SIGTERM','SIGINT'])process.on(signal,()=>{stopping=true;server.close();apns?.close()});void loop();
