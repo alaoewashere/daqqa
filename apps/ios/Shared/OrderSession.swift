@@ -8,7 +8,7 @@ final class OrderSession: ObservableObject {
     @Published var tracking = false
 
     private var activity: Activity<OrderAttributes>?
-    private var tokenTask: Task<Void, Never>?
+    private var tokenTasks: [String: Task<Void, Never>] = [:]
     private var pollTask: Task<Void, Never>?
     private var orderToken: String?
     private var trackingStartedAt: Date?
@@ -28,7 +28,6 @@ final class OrderSession: ObservableObject {
         }
 
         let scannedToken = url.lastPathComponent
-        tokenTask?.cancel()
         pollTask?.cancel()
         tracking = false
 
@@ -40,7 +39,7 @@ final class OrderSession: ObservableObject {
         orderToken = scannedToken
         error = nil
 
-        // Validate the QR capability and read the current status before creating an activity.
+        // Validate the QR capability and current status before creating or reusing an activity.
         await refresh()
         guard let order, !order.isTerminal else { return }
 
@@ -55,6 +54,7 @@ final class OrderSession: ObservableObject {
             if let matchingActivity {
                 activity = matchingActivity
                 trackingStartedAt = matchingActivity.content.state.startedAtDate
+                UserDefaults.standard.set(scannedToken, forKey: tokenStorageKey(for: matchingActivity))
             } else if ActivityAuthorizationInfo().areActivitiesEnabled {
                 let startedAt = Date()
                 trackingStartedAt = startedAt
@@ -74,6 +74,9 @@ final class OrderSession: ObservableObject {
                     content: .init(state: state, staleDate: Date().addingTimeInterval(900)),
                     pushType: .token
                 )
+                if let activity {
+                    UserDefaults.standard.set(scannedToken, forKey: tokenStorageKey(for: activity))
+                }
             } else {
                 trackingStartedAt = Date()
                 error = String(localized: "Live Activities are disabled. Follow your order here.")
@@ -87,21 +90,42 @@ final class OrderSession: ObservableObject {
             self.error = String(localized: "Could not start the lock screen card. Keep this page open.")
         }
 
-        // Polling keeps the App Clip order page usable even when Live Activities or APNs are unavailable.
+        // Polling keeps this order usable when Live Activities or APNs are unavailable.
         startPolling()
     }
 
+    private func tokenStorageKey(for activity: Activity<OrderAttributes>) -> String {
+        "daqqa.live-activity.order-token.\(activity.id)"
+    }
+
+    private func orderToken(for activity: Activity<OrderAttributes>) -> String? {
+        if !activity.attributes.orderToken.isEmpty {
+            return activity.attributes.orderToken
+        }
+        return UserDefaults.standard.string(forKey: tokenStorageKey(for: activity))
+    }
+
     private func observePushToken(for activity: Activity<OrderAttributes>) {
-        tokenTask?.cancel()
-        tokenTask = Task { [weak self] in
-            for await token in activity.pushTokenUpdates {
-                guard !Task.isCancelled else { return }
-                await self?.register(token, for: activity)
+        guard let orderToken = orderToken(for: activity) else { return }
+        UserDefaults.standard.set(orderToken, forKey: tokenStorageKey(for: activity))
+
+        if tokenTasks[activity.id] == nil {
+            tokenTasks[activity.id] = Task { [weak self] in
+                for await token in activity.pushTokenUpdates {
+                    guard !Task.isCancelled else { return }
+                    await self?.register(token, for: activity)
+                }
             }
         }
+
         if let token = activity.pushToken {
             Task { [weak self] in await self?.register(token, for: activity) }
         }
+    }
+
+    private func stopObservingPushToken(for activity: Activity<OrderAttributes>) {
+        tokenTasks[activity.id]?.cancel()
+        tokenTasks[activity.id] = nil
     }
 
     private func startPolling() {
@@ -138,7 +162,7 @@ final class OrderSession: ObservableObject {
                     .init(state: state, staleDate: nil),
                     dismissalPolicy: .default
                 )
-                tokenTask?.cancel()
+                stopObservingPushToken(for: activity)
                 pollTask?.cancel()
                 tracking = false
             } else if fresh.version > activity.content.state.version {
@@ -150,7 +174,7 @@ final class OrderSession: ObservableObject {
     }
 
     private func register(_ token: Data, for activity: Activity<OrderAttributes>) async {
-        guard let orderToken else { return }
+        guard let orderToken = orderToken(for: activity) else { return }
         #if APPCLIP
         let target = "clip"
         #else
@@ -165,7 +189,7 @@ final class OrderSession: ObservableObject {
             "locale": deviceLocale,
             "token": token.map { String(format: "%02x", $0) }.joined(),
             "target": target,
-            "startedAt": Int((trackingStartedAt ?? activity.content.state.startedAtDate).timeIntervalSince1970)
+            "startedAt": Int(activity.content.state.startedAtDate.timeIntervalSince1970)
         ]
 
         for attempt in 0..<5 {
@@ -179,15 +203,19 @@ final class OrderSession: ObservableObject {
                 guard (response as? HTTPURLResponse)?.statusCode == 200 else {
                     throw URLError(.badServerResponse)
                 }
-                tracking = true
-                error = nil
+                if self.orderToken == orderToken {
+                    tracking = true
+                    error = nil
+                }
                 return
             } catch {
                 try? await Task.sleep(nanoseconds: UInt64(1 << attempt) * 1_000_000_000)
             }
         }
 
-        error = String(localized: "Background alerts could not connect. Keep this view open or check the pickup display.")
+        if self.orderToken == orderToken {
+            error = String(localized: "Background alerts could not connect. Keep this view open or check the pickup display.")
+        }
     }
 
     private func stableDeviceID(for activity: Activity<OrderAttributes>) -> UUID {
