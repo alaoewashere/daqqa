@@ -152,6 +152,11 @@ struct CustomerOrder: Decodable {
     let collected_at: String?
     let ended_at: String?
 
+    // Keep the order-view label API while the Live Activity uses the full timestamped state.
+    var state: OrderAttributes.ContentState {
+        contentState(trackingStartedAt: Self.parseServerDate(created_at) ?? Date())
+    }
+
     var endedDate: Date? { Self.parseServerDate(ended_at) ?? Self.parseServerDate(collected_at) }
 
     func contentState(trackingStartedAt: Date) -> OrderAttributes.ContentState {
