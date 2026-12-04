@@ -1,1 +1,6 @@
-export async function GET(){const team=process.env.APPLE_TEAM_ID,bundle=process.env.APPLE_BUNDLE_ID;if(!team||!bundle)return Response.json({appclips:{apps:[]},applinks:{details:[]}},{headers:{'Cache-Control':'public, max-age=60'}});return Response.json({appclips:{apps:[`${team}.${bundle}.Clip`]},applinks:{details:[{appIDs:[`${team}.${bundle}`],components:[{'/':'/o/*',comment:'Daqqa order links'}]}]}},{headers:{'Cache-Control':'public, max-age=3600'}})}
+// Order QR links use the browser; no native app or App Clip claims this domain.
+export async function GET() {
+ return Response.json({appclips:{apps:[]},applinks:{details:[]}}, {
+  headers:{'Cache-Control':'public, max-age=60'}
+ });
+}
