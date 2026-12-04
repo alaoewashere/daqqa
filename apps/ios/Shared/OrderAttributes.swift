@@ -10,6 +10,10 @@ struct OrderAttributes: ActivityAttributes {
         let startedAt: Int
         let endedAt: Int?
 
+        private enum CodingKeys: String, CodingKey {
+            case status, updatedAt, version, notificationLocale, startedAt, endedAt
+        }
+
         init(
             status: String,
             updatedAt: Int,
@@ -24,6 +28,26 @@ struct OrderAttributes: ActivityAttributes {
             self.notificationLocale = notificationLocale
             self.startedAt = startedAt ?? updatedAt
             self.endedAt = endedAt
+        }
+
+        init(from decoder: Decoder) throws {
+            let values = try decoder.container(keyedBy: CodingKeys.self)
+            status = try values.decode(String.self, forKey: .status)
+            updatedAt = try values.decode(Int.self, forKey: .updatedAt)
+            version = try values.decode(Int.self, forKey: .version)
+            notificationLocale = try values.decodeIfPresent(String.self, forKey: .notificationLocale)
+            startedAt = try values.decodeIfPresent(Int.self, forKey: .startedAt) ?? updatedAt
+            endedAt = try values.decodeIfPresent(Int.self, forKey: .endedAt)
+        }
+
+        func encode(to encoder: Encoder) throws {
+            var values = encoder.container(keyedBy: CodingKeys.self)
+            try values.encode(status, forKey: .status)
+            try values.encode(updatedAt, forKey: .updatedAt)
+            try values.encode(version, forKey: .version)
+            try values.encodeIfPresent(notificationLocale, forKey: .notificationLocale)
+            try values.encode(startedAt, forKey: .startedAt)
+            try values.encodeIfPresent(endedAt, forKey: .endedAt)
         }
 
         var isReady: Bool { status == "ready" }
@@ -53,15 +77,9 @@ struct OrderAttributes: ActivityAttributes {
             }
         }
 
-        var preparingLabel: String {
-            localized("قيد التحضير", "Preparing", "Hazırlanıyor")
-        }
-        var readyLabel: String {
-            localized("جاهز للاستلام", "Ready for pickup", "Teslim almaya hazır")
-        }
-        var deliveredLabel: String {
-            localized("تم التسليم", "Delivered", "Teslim edildi")
-        }
+        var preparingLabel: String { localized("قيد التحضير", "Preparing", "Hazırlanıyor") }
+        var readyLabel: String { localized("جاهز للاستلام", "Ready for pickup", "Teslim almaya hazır") }
+        var deliveredLabel: String { localized("تم التسليم", "Delivered", "Teslim edildi") }
 
         private func localized(_ arabic: String, _ english: String, _ turkish: String) -> String {
             switch notificationLocale ?? "" {
@@ -80,6 +98,42 @@ struct OrderAttributes: ActivityAttributes {
     let cafeName: String
     let shirtText: String
     let brandPrimary: String
+
+    private enum CodingKeys: String, CodingKey {
+        case orderID, orderToken, orderURL, number, cafeName, shirtText, brandPrimary
+    }
+
+    init(orderID: String, orderToken: String, orderURL: String, number: Int, cafeName: String, shirtText: String, brandPrimary: String) {
+        self.orderID = orderID
+        self.orderToken = orderToken
+        self.orderURL = orderURL
+        self.number = number
+        self.cafeName = cafeName
+        self.shirtText = shirtText
+        self.brandPrimary = brandPrimary
+    }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        orderID = try values.decode(String.self, forKey: .orderID)
+        orderToken = try values.decodeIfPresent(String.self, forKey: .orderToken) ?? ""
+        orderURL = try values.decodeIfPresent(String.self, forKey: .orderURL) ?? ""
+        number = try values.decode(Int.self, forKey: .number)
+        cafeName = try values.decode(String.self, forKey: .cafeName)
+        shirtText = try values.decode(String.self, forKey: .shirtText)
+        brandPrimary = try values.decode(String.self, forKey: .brandPrimary)
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(orderID, forKey: .orderID)
+        try values.encode(orderToken, forKey: .orderToken)
+        try values.encode(orderURL, forKey: .orderURL)
+        try values.encode(number, forKey: .number)
+        try values.encode(cafeName, forKey: .cafeName)
+        try values.encode(shirtText, forKey: .shirtText)
+        try values.encode(brandPrimary, forKey: .brandPrimary)
+    }
 }
 
 struct CustomerOrder: Decodable {
@@ -92,9 +146,13 @@ struct CustomerOrder: Decodable {
     let notification_locale: String?
     let shirt_text: String
     let brand_primary: String
+    let created_at: String?
+    let preparing_at: String?
+    let ready_at: String?
+    let collected_at: String?
     let ended_at: String?
 
-    var endedDate: Date? { Self.parseServerDate(ended_at) }
+    var endedDate: Date? { Self.parseServerDate(ended_at) ?? Self.parseServerDate(collected_at) }
 
     func contentState(trackingStartedAt: Date) -> OrderAttributes.ContentState {
         let finalDate = isTerminal ? endedDate : nil
@@ -108,7 +166,7 @@ struct CustomerOrder: Decodable {
         )
     }
 
-    private var isTerminal: Bool {
+    var isTerminal: Bool {
         ["collected", "cancelled", "expired"].contains(status)
     }
 
