@@ -11,6 +11,7 @@ struct OrderLiveActivity: Widget {
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading, priority: 1) {
                     Image("Mascot")
+                        .renderingMode(.original)
                         .resizable()
                         .scaledToFit()
                         .frame(width: 34, height: 34)
@@ -42,6 +43,7 @@ struct OrderLiveActivity: Widget {
                 }
             } compactLeading: {
                 Image("Mascot")
+                    .renderingMode(.original)
                     .resizable()
                     .scaledToFit()
                     .frame(width: 22, height: 22)
@@ -56,6 +58,7 @@ struct OrderLiveActivity: Widget {
                     .environment(\.layoutDirection, .leftToRight)
             } minimal: {
                 Image("Mascot")
+                    .renderingMode(.original)
                     .resizable()
                     .scaledToFit()
                     .frame(width: 18, height: 18)
@@ -74,6 +77,7 @@ private struct LockScreenOrderActivity: View {
         VStack(spacing: 16) {
             HStack(alignment: .center, spacing: 12) {
                 Image("Mascot")
+                    .renderingMode(.original)
                     .resizable()
                     .scaledToFit()
                     .frame(width: 46, height: 46)
