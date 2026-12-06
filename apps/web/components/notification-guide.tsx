@@ -1,0 +1,73 @@
+import type {AppLocale} from '@/lib/i18n';
+import {translate} from '@/lib/i18n';
+
+type GuideMode='ios'|'permission';
+
+function Glyph({name}:{name:'share'|'back'|'forward'|'book'|'plus'|'home'|'bell'|'lock'|'arrow'|'cursor'}){
+ const common={className:'notification-glyph',viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:'1.8',strokeLinecap:'round' as const,strokeLinejoin:'round' as const,focusable:'false' as const};
+ switch(name){
+  case 'share':return <svg {...common}><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>;
+  case 'back':return <svg {...common}><path d="m15 18-6-6 6-6"/></svg>;
+  case 'forward':return <svg {...common}><path d="m9 18 6-6-6-6"/></svg>;
+  case 'book':return <svg {...common}><path d="M12 7v14M3 5.5A2.5 2.5 0 0 1 5.5 3H12v18H5.5A2.5 2.5 0 0 0 3 23zM21 5.5A2.5 2.5 0 0 0 18.5 3H12v18h6.5A2.5 2.5 0 0 1 21 23z"/></svg>;
+  case 'plus':return <svg {...common}><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>;
+  case 'home':return <svg {...common}><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1z"/></svg>;
+  case 'bell':return <svg {...common}><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>;
+  case 'lock':return <svg {...common}><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>;
+  case 'arrow':return <svg {...common}><path d="M4 12h15m-6-6 6 6-6 6"/></svg>;
+  case 'cursor':return <svg {...common} fill="currentColor" stroke="white" strokeWidth="1"><path d="m5 2 13 11-6 1 3 6-3 1-3-6-4 5z"/></svg>;
+ }
+}
+
+function ShareArtwork(){
+ return <div className="notification-art notification-art-share" aria-hidden="true">
+  <div className="ios-toolbar"><span className="ios-toolbar-control"><Glyph name="back"/></span><span className="ios-toolbar-control"><Glyph name="forward"/></span><span className="ios-toolbar-control ios-share-highlight"><Glyph name="share"/><i className="notification-rays"/></span><span className="ios-toolbar-control"><Glyph name="book"/></span></div>
+ </div>
+}
+
+function AddToHomeArtwork({label}:{label:string}){
+ return <div className="notification-art notification-art-home" aria-hidden="true">
+  <div className="ios-share-sheet"><span className="ios-sheet-grabber"/><div className="ios-home-row"><span className="ios-home-icon"><Glyph name="plus"/></span><span className="ios-home-label">{label}</span><span className="ios-home-chevron">›</span></div><i className="notification-pointer"><Glyph name="cursor"/></i></div>
+ </div>
+}
+
+function OpenDaqqaArtwork({notify,allow}:{notify:string;allow:string}){
+ return <div className="notification-art notification-art-open" aria-hidden="true">
+  <div className="daqqa-home-icon"><img src="/daqqa-mascot.png" alt=""/><span>Daqqa</span></div>
+  <Glyph name="arrow"/>
+  <div className="daqqa-actions"><span className="daqqa-notify-chip"><Glyph name="bell"/>{notify}</span><span className="daqqa-allow-chip">{allow}</span></div>
+ </div>
+}
+
+function PermissionArtwork({allow,caption}:{allow:string;caption:string}){
+ return <div className="permission-art" aria-hidden="true">
+  <div className="permission-caption">{caption}</div>
+  <div className="permission-browser">
+   <div className="permission-browser-top"><span className="browser-lights"><i/><i/><i/></span><span className="permission-site"><Glyph name="lock"/> daqqa.</span></div>
+   <div className="permission-dialog"><span className="permission-bell"><Glyph name="bell"/></span><span className="permission-site-name">Daqqa</span><span className="permission-allow-chip">{allow}</span><i className="permission-pointer"><Glyph name="cursor"/></i></div>
+  </div>
+ </div>
+}
+
+export function NotificationGuide({lang,mode,open,onOpenChange}:{lang:AppLocale;mode:GuideMode;open:boolean;onOpenChange:(open:boolean)=>void}){
+ const t=(ar:string,en:string)=>translate(lang,ar,en);
+ const addToHome=t('إضافة','Add');
+ const allow=t('السماح','Allow');
+ const steps=[
+  {label:t('اضغط «مشاركة»','Tap Share'),art:<ShareArtwork/>},
+  {label:t('اختر «إضافة إلى الشاشة الرئيسية»','Choose “Add to Home Screen”'),art:<AddToHomeArtwork label={addToHome}/>},
+  {label:t('افتح دقّة واضغط «نبّهني»، ثم «السماح»','Open Daqqa, tap “Notify me when ready,” then tap “Allow”'),art:<OpenDaqqaArtwork notify={t('نبّهني','Notify')} allow={allow}/>}
+ ];
+ return <details className="notification-guide" open={open} onToggle={event=>onOpenChange(event.currentTarget.open)}>
+  <summary>{t('خطوات تفعيل التنبيه','Notification steps')}</summary>
+  {mode==='ios'?<>
+   <div className="notification-shortcut"><img src="/daqqa-mascot.png" alt=""/><p>{t('إذا دقّة مضافة للشاشة الرئيسية، افتحها وتابع هذا الطلب. إذا ما ظهر، امسح QR الطلب مرة ثانية.','Already have Daqqa on your Home Screen? Open it to resume this order. If it is not there, scan the order QR again.')} <a href="#scan-order">{t('مسح QR مرة ثانية','Scan QR again')}</a></p></div>
+   <ol className="notification-steps" dir={lang==='ar'?'rtl':'ltr'}>{steps.map((step,index)=><li className="notification-step" key={index}><div className="notification-step-art">{step.art}</div><p className="notification-step-copy"><span className="notification-step-number">{index+1}</span><span>{step.label}</span></p></li>)}</ol>
+  </>:<div className="permission-guide" dir={lang==='ar'?'rtl':'ltr'}><PermissionArtwork allow={allow} caption={t('رسم توضيحي — تختلف نافذة الإذن حسب المتصفح','Illustration — permission prompts vary by browser')}/><p className="permission-hint">{t('اضغط «السماح»','Select “Allow”')}</p></div>}
+ </details>
+}
+
+export function OrderResumeHint({lang}:{lang:AppLocale}){
+ const t=(ar:string,en:string)=>translate(lang,ar,en);
+ return <div className="notification-resume"><img src="/daqqa-mascot.png" alt=""/><p>{t('يفترض أن يفتح دقّة نفس الطلب. إذا ما ظهر، امسح QR الطلب أدناه.','Daqqa should reopen this order. If it does not appear, scan the order QR below.')} <a href="#scan-order">{t('مسح QR مرة ثانية','Scan QR again')}</a></p></div>
+}
