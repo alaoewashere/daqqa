@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {translate,type AppLocale} from '@/lib/i18n';
-import {NotificationGuide,OrderResumeHint} from './notification-guide';
+import {NotificationGuide,NotificationHelp,OrderResumeHint} from './notification-guide';
 
 type Device='ios-browser'|'ios-home'|'android'|'desktop';
 type NotifyState='loading'|'idle'|'busy'|'enabled'|'unconfigured'|'blocked'|'dismissed'|'unsupported'|'error';
@@ -126,7 +126,7 @@ export default function NotifyButton({token,lang}:{token:string;lang:AppLocale})
   <p className="notification-fallback">{t('تگدر تتابع طلبك هنا أو على شاشة الاستلام','Track your order here or on the pickup display')}</p>
   <details className="notification-help">
    <summary>{t('ما وصلك التنبيه؟','Didn’t get the alert?')}</summary>
-   <ul><li>{t('اسمح بالإشعارات من إعدادات الموقع في المتصفح. على الآيفون، افتح دقّة من الشاشة الرئيسية.','Allow notifications in your browser’s site settings. On iPhone, open Daqqa from the Home Screen.')}</li><li>{t('الوضع الصامت أو التركيز / عدم الإزعاج قد يخفي التنبيه أو صوته. تظل متابعة الطلب متاحة هنا أو على شاشة الاستلام.','Silent mode or Focus / Do Not Disturb may hide the alert or its sound. Order tracking remains available here or on the pickup display.')}</li></ul>
+   <NotificationHelp lang={lang} device={device}/>
   </details>
   {state==='enabled'&&<button className="button full notification-test" onClick={()=>void testNotification()}>{t('اختبار التنبيه','Test notification')}</button>}
  </section>;

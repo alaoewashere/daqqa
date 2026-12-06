@@ -2,6 +2,7 @@ import type {AppLocale} from '@/lib/i18n';
 import {translate} from '@/lib/i18n';
 
 type GuideMode='ios'|'permission';
+type GuideDevice='ios-browser'|'ios-home'|'android'|'desktop';
 
 function Glyph({name}:{name:'share'|'back'|'forward'|'book'|'plus'|'home'|'bell'|'lock'|'arrow'|'cursor'}){
  const common={className:'notification-glyph',viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:'1.8',strokeLinecap:'round' as const,strokeLinejoin:'round' as const,focusable:'false' as const};
@@ -25,17 +26,22 @@ function ShareArtwork(){
  </div>
 }
 
-function AddToHomeArtwork({label}:{label:string}){
+function AddToHomeArtwork({label,openAsWebApp,addLabel}:{label:string;openAsWebApp:string;addLabel:string}){
  return <div className="notification-art notification-art-home" aria-hidden="true">
-  <div className="ios-share-sheet"><span className="ios-sheet-grabber"/><div className="ios-home-row"><span className="ios-home-icon"><Glyph name="plus"/></span><span className="ios-home-label">{label}</span><span className="ios-home-chevron">›</span></div><i className="notification-pointer"><Glyph name="cursor"/></i></div>
+  <div className="ios-share-sheet ios-add-sheet">
+   <span className="ios-sheet-grabber"/>
+   <div className="ios-home-row"><span className="ios-home-icon"><Glyph name="plus"/></span><span className="ios-home-label">{label}</span><span className="ios-home-chevron">›</span></div>
+   <div className="ios-webapp-row"><span>{openAsWebApp}</span><span className="ios-switch" aria-hidden="true"><i/></span></div>
+   <div className="ios-add-row"><span className="ios-add-button">{addLabel}</span><i className="notification-pointer"><Glyph name="cursor"/></i></div>
+  </div>
  </div>
 }
 
-function OpenDaqqaArtwork({notify,allow}:{notify:string;allow:string}){
+function OpenDaqqaArtwork({appName,orderLabel,notify,allow}:{appName:string;orderLabel:string;notify:string;allow:string}){
  return <div className="notification-art notification-art-open" aria-hidden="true">
-  <div className="daqqa-home-icon"><img src="/daqqa-mascot.png" alt=""/><span>Daqqa</span></div>
+  <div className="daqqa-home-icon"><span className="daqqa-app-icon"><img src="/logo.svg" alt=""/></span><span>{appName}</span></div>
   <Glyph name="arrow"/>
-  <div className="daqqa-actions"><span className="daqqa-notify-chip"><Glyph name="bell"/>{notify}</span><span className="daqqa-allow-chip">{allow}</span></div>
+  <div className="daqqa-order-screen"><span className="daqqa-order-label">{orderLabel}</span><span className="daqqa-notify-chip"><Glyph name="bell"/>{notify}</span><span className="daqqa-allow-chip">{allow}</span></div>
  </div>
 }
 
@@ -51,20 +57,39 @@ function PermissionArtwork({allow,caption}:{allow:string;caption:string}){
 
 export function NotificationGuide({lang,mode,open,onOpenChange}:{lang:AppLocale;mode:GuideMode;open:boolean;onOpenChange:(open:boolean)=>void}){
  const t=(ar:string,en:string)=>translate(lang,ar,en);
- const addToHome=t('إضافة','Add');
+ const addToHome=t('إضافة','Add to Home Screen');
  const allow=t('السماح','Allow');
+ const appName=t('دقّة','Daqqa');
  const steps=[
   {label:t('اضغط «مشاركة»','Tap Share'),art:<ShareArtwork/>},
-  {label:t('اختر «إضافة إلى الشاشة الرئيسية»','Choose “Add to Home Screen”'),art:<AddToHomeArtwork label={addToHome}/>},
-  {label:t('افتح دقّة واضغط «نبّهني»، ثم «السماح»','Open Daqqa, tap “Notify me when ready,” then tap “Allow”'),art:<OpenDaqqaArtwork notify={t('نبّهني','Notify')} allow={allow}/>}
+  {label:t('اختر «إضافة إلى الشاشة الرئيسية»، واترك «فتح كتطبيق ويب» مفعّلًا إذا ظهر، ثم اضغط «إضافة»','Choose “Add to Home Screen,” keep “Open as Web App” on if shown, then tap Add'),art:<AddToHomeArtwork label={addToHome} openAsWebApp={t('فتح كتطبيق ويب','Open as Web App')} addLabel={t('إضافة','Add')}/>},
+  {label:t('افتح دقّة، وابحث عن نفس الطلب، واضغط «نبّهني من يجهز»، ثم «السماح»','Open Daqqa, find this same order, tap “Notify me when ready,” then tap “Allow”'),art:<OpenDaqqaArtwork appName={appName} orderLabel={t('نفس الطلب','Same order')} notify={t('نبّهني','Notify')} allow={allow}/>}
  ];
  return <details className="notification-guide" open={open} onToggle={event=>onOpenChange(event.currentTarget.open)}>
   <summary>{t('خطوات تفعيل التنبيه','Notification steps')}</summary>
   {mode==='ios'?<>
-   <div className="notification-shortcut"><img src="/daqqa-mascot.png" alt=""/><p>{t('إذا دقّة مضافة للشاشة الرئيسية، افتحها وتابع هذا الطلب. إذا ما ظهر، امسح QR الطلب مرة ثانية.','Already have Daqqa on your Home Screen? Open it to resume this order. If it is not there, scan the order QR again.')} <a href="#scan-order">{t('مسح QR مرة ثانية','Scan QR again')}</a></p></div>
+   <div className="notification-shortcut"><img src="/logo.svg" alt=""/><p>{t('إذا دقّة مضافة للشاشة الرئيسية، افتحها وتابع هذا الطلب. إذا ما ظهر، امسح QR الطلب مرة ثانية.','Already have Daqqa on your Home Screen? Open it to resume this order. If it is not there, scan the order QR again.')} <a href="#scan-order">{t('مسح QR مرة ثانية','Scan QR again')}</a></p></div>
    <ol className="notification-steps" dir={lang==='ar'?'rtl':'ltr'}>{steps.map((step,index)=><li className="notification-step" key={index}><div className="notification-step-art">{step.art}</div><p className="notification-step-copy"><span className="notification-step-number">{index+1}</span><span>{step.label}</span></p></li>)}</ol>
   </>:<div className="permission-guide" dir={lang==='ar'?'rtl':'ltr'}><PermissionArtwork allow={allow} caption={t('رسم توضيحي — تختلف نافذة الإذن حسب المتصفح','Illustration — permission prompts vary by browser')}/><p className="permission-hint">{t('اضغط «السماح»','Select “Allow”')}</p></div>}
  </details>
+}
+
+export function NotificationHelp({lang,device}:{lang:AppLocale;device:GuideDevice}){
+ const t=(ar:string,en:string)=>translate(lang,ar,en);
+ const browserPrompt=device==='desktop'||device==='android';
+ const instruction=browserPrompt
+  ?t('إذا ظهرت نافذة الإذن، اضغط «السماح». إذا كانت الإشعارات محظورة، اسمح بها من إعدادات الموقع في المتصفح.','If the browser asks, select “Allow”. If notifications are blocked, allow this site in browser settings.')
+  :device==='ios-browser'
+   ?t('في Safari على الآيفون، أضف دقّة إلى الشاشة الرئيسية ثم افتح نفس الطلب هناك.','On iPhone Safari, add Daqqa to the Home Screen and reopen this same order there.')
+   :t('على الآيفون، افتح دقّة من الشاشة الرئيسية وتابع نفس الطلب.','On iPhone, open Daqqa from the Home Screen and resume the same order.');
+ return <div className="notification-help-body" dir={lang==='ar'?'rtl':'ltr'}>
+  {browserPrompt&&<div className="notification-help-main">
+   <PermissionArtwork allow={t('السماح','Allow')} caption={t('رسم توضيحي لنافذة إذن المتصفح','Illustration — browser permission prompt')}/>
+   <p className="notification-help-instruction">{instruction}</p>
+  </div>}
+  {!browserPrompt&&<p className="notification-help-instruction">{instruction}</p>}
+  <p className="notification-help-secondary">{t('قد يخفي الوضع الصامت أو التركيز / عدم الإزعاج التنبيه أو صوته. تظل متابعة الطلب متاحة هنا أو على شاشة الاستلام.','Silent mode or Focus / Do Not Disturb may hide the alert or its sound. Order tracking remains available here or on the pickup display.')}</p>
+ </div>;
 }
 
 export function OrderResumeHint({lang}:{lang:AppLocale}){

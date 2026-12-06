@@ -75,5 +75,43 @@
 .notification-sound p{margin:0;color:var(--muted);font-size:11px;line-height:1.6;text-align:start}
 .notification-sound-button{min-height:40px;margin-top:7px;color:var(--ink);font-size:12px}
 .notification-test{min-height:40px;margin-top:5px;font-size:12px}
+.ios-add-sheet{display:grid;gap:2px;padding:3px 4px 4px}
+.ios-add-sheet .ios-sheet-grabber{margin-bottom:4px}
+.ios-add-sheet .ios-home-row{grid-template-columns:18px minmax(0,1fr) 7px;gap:3px;min-height:21px;padding:2px}
+.ios-add-sheet .ios-home-icon{width:17px;height:17px}
+.ios-add-sheet .ios-home-icon .notification-glyph{width:12px;height:12px}
+.ios-add-sheet .ios-home-label{font-size:5.8px}
+.ios-add-sheet .ios-home-chevron{font-size:14px}
+.ios-webapp-row{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:14px;padding:2px 3px;border:1px solid #f1c7b5;border-radius:6px;background:#fff8f3;color:var(--ink);font-size:5.5px;font-weight:700;line-height:1.1}
+.ios-switch{display:flex;align-items:center;justify-content:flex-end;flex:none;width:20px;height:12px;padding:2px;border-radius:8px;background:#34c759}
+.ios-switch i{width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0002}
+.ios-add-row{position:relative;display:flex;justify-content:flex-end;padding-inline-end:13px}
+.ios-add-button{display:grid;place-items:center;min-width:39px;min-height:14px;padding:1px 6px;border:1px solid var(--primary);border-radius:5px;background:var(--primary);color:#fff;font-size:6px;font-weight:700;line-height:1.1}
+.ios-add-row .notification-pointer{inset:auto 0 -3px auto}
+.ios-add-row .notification-pointer .notification-glyph{width:19px;height:19px}
+.daqqa-app-icon{display:grid;place-items:center;width:33px;height:33px;border:1px solid #f1d7c9;border-radius:9px;background:#fff;box-shadow:0 2px 5px #3f241e10}
+.daqqa-app-icon img{width:23px;height:23px;object-fit:contain}
+.daqqa-order-screen{display:grid;justify-items:center;gap:3px;min-width:0;max-width:74px;padding:4px;border:1px solid #e8d9d0;border-radius:7px;background:#fff}
+.daqqa-order-label{max-width:100%;color:var(--muted);font-size:6px;font-weight:700;line-height:1.1;text-align:center;overflow-wrap:anywhere}
+.daqqa-order-screen .daqqa-notify-chip,.daqqa-order-screen .daqqa-allow-chip{min-height:18px;padding:2px 4px;font-size:6px;line-height:1.1}
+.daqqa-order-screen .daqqa-notify-chip .notification-glyph{width:10px;height:10px}
+.notification-help-body{display:grid;gap:8px;padding:10px 12px 12px}
+.notification-help-main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(105px,.9fr);gap:9px;align-items:center;min-width:0}
+.notification-help-main .permission-art{max-width:none;margin:0;padding:16px 2px 4px}
+.notification-help-main .permission-caption{font-size:8px}
+.notification-help-main .permission-browser-top{gap:4px;min-height:25px;padding:4px}
+.notification-help-main .browser-lights{gap:3px}
+.notification-help-main .browser-lights i{width:5px;height:5px}
+.notification-help-main .permission-site{gap:3px;padding:2px 4px;font-size:8px}
+.notification-help-main .permission-site .notification-glyph{width:10px;height:10px}
+.notification-help-main .permission-dialog{grid-template-columns:20px minmax(0,1fr);gap:4px 6px;margin:5px;padding:6px}
+.notification-help-main .permission-bell{width:20px;height:20px}
+.notification-help-main .permission-bell .notification-glyph{width:14px;height:14px}
+.notification-help-main .permission-site-name{font-size:9px}
+.notification-help-main .permission-allow-chip{min-width:0;padding:3px 7px;font-size:9px}
+.notification-help-main .permission-pointer .notification-glyph{width:20px;height:20px}
+.notification-help-instruction{min-width:0;color:var(--ink);font-size:11px;font-weight:600;line-height:1.6;text-align:start;overflow-wrap:anywhere}
+.notification-help-secondary{margin:0;color:var(--muted);font-size:10px;line-height:1.5;text-align:start}
+@media(max-width:390px){.notification-help-main{grid-template-columns:minmax(0,1fr)}.notification-help-main .permission-art{max-width:100%;padding-inline:6px}.ios-add-sheet .ios-webapp-row{font-size:5.5px}}
 @media(min-width:560px){.notification-steps{grid-template-columns:minmax(0,1fr)}.notification-step{grid-template-columns:120px minmax(0,1fr);gap:10px;padding:9px}.notification-step-art{height:82px}.notification-step-copy{font-size:13px}.notification-shortcut,.notification-resume{font-size:13px}}
 @media(max-width:390px){.notification-step{grid-template-columns:110px minmax(0,1fr);gap:8px;padding:7px}.notification-step-copy{gap:6px;font-size:12px}.notification-step-number{width:22px;height:22px}.notification-guide>summary,.notification-help>summary{padding-inline:11px}.permission-guide{padding:10px 8px}}
