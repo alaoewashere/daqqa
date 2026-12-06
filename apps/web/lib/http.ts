@@ -8,4 +8,4 @@ export async function staffContext(){
  return {db,user};
 }
 export function sameOrigin(request:Request){const expected=process.env.APP_ORIGIN||(process.env.VERCEL_PROJECT_PRODUCTION_URL?`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`:undefined);return !!expected&&request.headers.get('origin')===new URL(expected).origin}
-export function dbError(message:string){const known=['FORBIDDEN','UNAUTHORIZED','VERSION_CONFLICT','IDEMPOTENCY_CONFLICT','INVALID_TRANSITION','ORDER_EXPIRED','RATE_LIMITED'];const code=known.find(x=>message.includes(x));return json({error:code||'DATABASE_ERROR'},code==='FORBIDDEN'?403:code==='UNAUTHORIZED'?401:code==='RATE_LIMITED'?429:code?409:500)}
+export function dbError(message:string){const known=['FORBIDDEN','UNAUTHORIZED','VERSION_CONFLICT','IDEMPOTENCY_CONFLICT','INVALID_TRANSITION','ORDER_EXPIRED','RATE_LIMITED','ORDER_NUMBER_LOCKED','INVALID_START_NUMBER'];const code=known.find(x=>message.includes(x));return json({error:code||'DATABASE_ERROR'},code==='FORBIDDEN'?403:code==='UNAUTHORIZED'?401:code==='RATE_LIMITED'?429:code?409:500)}

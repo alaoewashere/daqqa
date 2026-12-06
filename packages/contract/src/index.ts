@@ -5,6 +5,7 @@ export const transitions:Record<Status,readonly Status[]>={created:['preparing',
 export const canTransition=(from:Status,to:Status)=>transitions[from].includes(to);
 export const terminal=(status:Status)=>['collected','cancelled','expired'].includes(status);
 export const newOrderSchema=z.object({branchId:z.uuid(),idempotencyKey:z.uuid()});
+export const orderNumberingSchema=z.object({branchId:z.uuid(),startNumber:z.number().int().min(1).max(999999999)});
 export const transitionSchema=z.object({to:statusSchema,idempotencyKey:z.uuid(),expectedVersion:z.number().int().positive()});
 export const onboardingSchema=z.object({name:z.string().trim().min(2).max(60),nameAr:z.string().trim().min(2).max(60),branch:z.string().trim().min(2).max(60),timezone:z.string().refine(v=>{try{Intl.DateTimeFormat('en',{timeZone:v});return true}catch{return false}},'Invalid timezone'),notificationLocale:z.enum(['ar','en','tr'])});
 export const tokenSchema=z.string().regex(/^[a-f0-9]{64}$/);

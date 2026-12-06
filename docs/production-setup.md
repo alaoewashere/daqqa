@@ -3,6 +3,8 @@
 ## Current status
 Live app: https://daqqa-ten.vercel.app. Next.js and notification worker are deployed. All six migrations in `infra/migrations` are applied. Thirteen tests, TypeScript and production build passed. A real Chrome Web Push registration produced HTTP 201 acceptance after the tab closed (368 ms sender latency); after enabling Chrome notifications in macOS, the user confirmed the resent alert appeared with the tab closed (328 ms sender latency). Android device testing remains pending.
 
+For an existing project, also apply `infra/migrations/20261206010816_daily_order_start.sql` to enable branch-specific daily order numbering.
+
 The existing chatgpt.site URL remains the design reference. Native iOS source is prepared but not compiled or device-tested. See `ios-setup.md`.
 
 ## Database
