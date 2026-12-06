@@ -115,3 +115,9 @@
 @media(max-width:390px){.notification-help-main{grid-template-columns:minmax(0,1fr)}.notification-help-main .permission-art{max-width:100%;padding-inline:6px}.ios-add-sheet .ios-webapp-row{font-size:5.5px}}
 @media(min-width:560px){.notification-steps{grid-template-columns:minmax(0,1fr)}.notification-step{grid-template-columns:120px minmax(0,1fr);gap:10px;padding:9px}.notification-step-art{height:82px}.notification-step-copy{font-size:13px}.notification-shortcut,.notification-resume{font-size:13px}}
 @media(max-width:390px){.notification-step{grid-template-columns:110px minmax(0,1fr);gap:8px;padding:7px}.notification-step-copy{gap:6px;font-size:12px}.notification-step-number{width:22px;height:22px}.notification-guide>summary,.notification-help>summary{padding-inline:11px}.permission-guide{padding:10px 8px}}
+.notification-guide-reference .notification-steps{gap:10px}
+.notification-guide-reference .notification-step{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-height:0;padding:8px}
+.notification-guide-reference .notification-step-art{display:block;height:auto}
+.notification-guide-reference .notification-step-art img{display:block;width:100%;height:auto;border-radius:6px}
+.notification-guide-reference .notification-step-copy{font-size:13px;gap:0}
+.notification-guide-reference .notification-step-number{display:none}

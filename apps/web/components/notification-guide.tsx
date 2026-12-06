@@ -57,15 +57,16 @@ function PermissionArtwork({allow,caption}:{allow:string;caption:string}){
 
 export function NotificationGuide({lang,mode,open,onOpenChange}:{lang:AppLocale;mode:GuideMode;open:boolean;onOpenChange:(open:boolean)=>void}){
  const t=(ar:string,en:string)=>translate(lang,ar,en);
+ const useArabicReferenceArt=mode==='ios'&&lang==='ar';
  const addToHome=t('إضافة','Add to Home Screen');
  const allow=t('السماح','Allow');
  const appName=t('دقّة','Daqqa');
  const steps=[
-  {label:t('اضغط «مشاركة»','Tap Share'),art:<ShareArtwork/>},
-  {label:t('اختر «إضافة إلى الشاشة الرئيسية»، واترك «فتح كتطبيق ويب» مفعّلًا إذا ظهر، ثم اضغط «إضافة»','Choose “Add to Home Screen,” keep “Open as Web App” on if shown, then tap Add'),art:<AddToHomeArtwork label={addToHome} openAsWebApp={t('فتح كتطبيق ويب','Open as Web App')} addLabel={t('إضافة','Add')}/>},
-  {label:t('افتح دقّة، وابحث عن نفس الطلب، واضغط «نبّهني من يجهز»، ثم «السماح»','Open Daqqa, find this same order, tap “Notify me when ready,” then tap “Allow”'),art:<OpenDaqqaArtwork appName={appName} orderLabel={t('نفس الطلب','Same order')} notify={t('نبّهني','Notify')} allow={allow}/>}
+  {label:t('اضغط «مشاركة»','Tap Share'),art:useArabicReferenceArt?<img src="/notification-guide/step-1.jpg" width={640} height={180} alt=""/>:<ShareArtwork/>},
+  {label:t('اختر «إضافة إلى الشاشة الرئيسية»، واترك «فتح كتطبيق ويب» مفعّلًا إذا ظهر، ثم اضغط «إضافة»','Choose “Add to Home Screen,” keep “Open as Web App” on if shown, then tap Add'),art:useArabicReferenceArt?<img src="/notification-guide/step-2.jpg" width={651} height={180} alt=""/>:<AddToHomeArtwork label={addToHome} openAsWebApp={t('فتح كتطبيق ويب','Open as Web App')} addLabel={t('إضافة','Add')}/>},
+  {label:t('افتح دقّة، وابحث عن نفس الطلب، واضغط «نبّهني من يجهز»، ثم «السماح»','Open Daqqa, find this same order, tap “Notify me when ready,” then tap “Allow”'),art:useArabicReferenceArt?<img src="/notification-guide/step-3.jpg" width={623} height={180} alt=""/>:<OpenDaqqaArtwork appName={appName} orderLabel={t('نفس الطلب','Same order')} notify={t('نبّهني','Notify')} allow={allow}/>}
  ];
- return <details className="notification-guide" open={open} onToggle={event=>onOpenChange(event.currentTarget.open)}>
+ return <details className={`notification-guide${useArabicReferenceArt?' notification-guide-reference':''}`} open={open} onToggle={event=>onOpenChange(event.currentTarget.open)}>
   <summary>{t('خطوات تفعيل التنبيه','Notification steps')}</summary>
   {mode==='ios'?<>
    <div className="notification-shortcut"><img src="/logo.svg" alt=""/><p>{t('إذا دقّة مضافة للشاشة الرئيسية، افتحها وتابع هذا الطلب. إذا ما ظهر، امسح QR الطلب مرة ثانية.','Already have Daqqa on your Home Screen? Open it to resume this order. If it is not there, scan the order QR again.')} <a href="#scan-order">{t('مسح QR مرة ثانية','Scan QR again')}</a></p></div>
