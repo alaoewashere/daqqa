@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {translate,type AppLocale} from '@/lib/i18n';
-import {NotificationGuide,NotificationHelp,OrderResumeHint} from './notification-guide';
+import {NotificationGuide,OrderResumeHint} from './notification-guide';
 
 type Device='ios-browser'|'ios-home'|'android'|'desktop';
 type NotifyState='loading'|'idle'|'busy'|'enabled'|'unconfigured'|'blocked'|'dismissed'|'unsupported'|'error';
@@ -109,9 +109,9 @@ export default function NotifyButton({token,lang}:{token:string;lang:AppLocale})
  }
 
  const messages:Record<AppLocale,Record<MessageKey,string>>={
-  ar:{enabled:'تم تفعيل التنبيهات لهذا الطلب.',permission:'إذن الإشعارات محظور. افتح المساعدة أدناه لتغييره من إعدادات المتصفح.',dismissed:'أُغلقت نافذة الإذن. تقدر تتابع طلبك هنا؛ افتح المساعدة أدناه إذا تحتاج.',failed:'تعذّر تفعيل الإشعارات. افتح المساعدة أدناه؛ متابعة الطلب هنا مستمرة.',unsupported:'هذا المتصفح لا يدعم الإشعارات. تقدر تتابع الطلب هنا.',unconfigured:'الإشعارات غير متاحة لهذا الطلب حاليًا. تقدر تتابعه هنا.',test:'تم طلب تنبيه الاختبار. إذا ما ظهر، افتح المساعدة أدناه.',testFailed:'تعذّر عرض تنبيه الاختبار. افتح المساعدة أدناه.',stopped:'تم إيقاف إشعارات هذا الطلب.'},
-  en:{enabled:'Notifications enabled for this order.',permission:'Notification permission is blocked. Open the help below to change browser settings.',dismissed:'The permission prompt was dismissed. You can still track your order here; open the help below if needed.',failed:'Could not enable notifications. Open the help below; order tracking still works here.',unsupported:'This browser cannot receive push notifications. You can still track the order here.',unconfigured:'Notifications are not available for this order yet. You can still track it here.',test:'The test notification was requested. If it is not visible, use the help below.',testFailed:'Could not display the test notification. Use the help below.',stopped:'Notifications stopped for this order.'},
-  tr:{enabled:'Bu sipariş için bildirimler etkin.',permission:'Bildirim izni engellendi. Tarayıcı ayarlarını değiştirmek için aşağıdaki yardımı açın.',dismissed:'İzin penceresi kapatıldı. Siparişinizi buradan takip edebilirsiniz. Gerekirse aşağıdaki yardımı açın.',failed:'Bildirimler açılamadı. Aşağıdaki yardımı açın; sipariş takibi burada çalışmaya devam eder.',unsupported:'Bu tarayıcı anlık bildirim alamıyor. Siparişinizi buradan takip edebilirsiniz.',unconfigured:'Bu sipariş için bildirimler henüz kullanılamıyor. Siparişinizi buradan takip edebilirsiniz.',test:'Test bildirimi istendi. Görünmüyorsa aşağıdaki yardımı kullanın.',testFailed:'Test bildirimi gösterilemedi. Aşağıdaki yardımı kullanın.',stopped:'Bu sipariş için bildirimler durduruldu.'}
+  ar:{enabled:'تم تفعيل التنبيهات لهذا الطلب.',permission:'إذن الإشعارات محظور في إعدادات المتصفح. تقدر تتابع طلبك هنا.',dismissed:'أُغلقت نافذة الإذن. تقدر تتابع طلبك هنا.',failed:'تعذّر تفعيل الإشعارات. متابعة الطلب هنا مستمرة.',unsupported:'هذا المتصفح لا يدعم الإشعارات. تقدر تتابع الطلب هنا.',unconfigured:'الإشعارات غير متاحة لهذا الطلب حاليًا. تقدر تتابعه هنا.',test:'تم طلب تنبيه الاختبار.',testFailed:'تعذّر عرض تنبيه الاختبار.',stopped:'تم إيقاف إشعارات هذا الطلب.'},
+  en:{enabled:'Notifications enabled for this order.',permission:'Notification permission is blocked in browser settings. You can still track your order here.',dismissed:'The permission prompt was dismissed. You can still track your order here.',failed:'Could not enable notifications. Order tracking still works here.',unsupported:'This browser cannot receive push notifications. You can still track the order here.',unconfigured:'Notifications are not available for this order yet. You can still track it here.',test:'The test notification was requested.',testFailed:'Could not display the test notification.',stopped:'Notifications stopped for this order.'},
+  tr:{enabled:'Bu sipariş için bildirimler etkin.',permission:'Bildirim izni tarayıcı ayarlarında engellenmiş. Siparişinizi buradan takip edebilirsiniz.',dismissed:'İzin penceresi kapatıldı. Siparişinizi buradan takip edebilirsiniz.',failed:'Bildirimler açılamadı. Sipariş takibi burada çalışmaya devam eder.',unsupported:'Bu tarayıcı anlık bildirim alamıyor. Siparişinizi buradan takip edebilirsiniz.',unconfigured:'Bu sipariş için bildirimler henüz kullanılamıyor. Siparişinizi buradan takip edebilirsiniz.',test:'Test bildirimi istendi.',testFailed:'Test bildirimi gösterilemedi.',stopped:'Bu sipariş için bildirimler durduruldu.'}
  };
 
  const blocked=state==='blocked'||state==='dismissed'||state==='unsupported'||state==='error';
@@ -124,10 +124,6 @@ export default function NotifyButton({token,lang}:{token:string;lang:AppLocale})
   {device==='ios-home'&&state!=='unconfigured'&&<OrderResumeHint lang={lang}/>}
   {(device==='ios-browser'&&guideOpen||guideMode==='permission'&&guideOpen)&&<NotificationGuide lang={lang} mode={device==='ios-browser'?'ios':'permission'} open={guideOpen} onOpenChange={setGuideOpen}/>}
   <p className="notification-fallback">{t('تگدر تتابع طلبك هنا أو على شاشة الاستلام','Track your order here or on the pickup display')}</p>
-  <details className="notification-help">
-   <summary>{t('ما وصلك التنبيه؟','Didn’t get the alert?')}</summary>
-   <NotificationHelp lang={lang} device={device}/>
-  </details>
   {state==='enabled'&&<button className="button full notification-test" onClick={()=>void testNotification()}>{t('اختبار التنبيه','Test notification')}</button>}
  </section>;
 }

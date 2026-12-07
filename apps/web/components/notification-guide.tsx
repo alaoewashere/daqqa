@@ -2,7 +2,6 @@ import type {AppLocale} from '@/lib/i18n';
 import {translate} from '@/lib/i18n';
 
 type GuideMode='ios'|'permission';
-type GuideDevice='ios-browser'|'ios-home'|'android'|'desktop';
 
 function Glyph({name}:{name:'share'|'back'|'forward'|'book'|'plus'|'home'|'bell'|'lock'|'arrow'|'cursor'}){
  const common={className:'notification-glyph',viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:'1.8',strokeLinecap:'round' as const,strokeLinejoin:'round' as const,focusable:'false' as const};
@@ -73,24 +72,6 @@ export function NotificationGuide({lang,mode,open,onOpenChange}:{lang:AppLocale;
    <ol className="notification-steps" dir={lang==='ar'?'rtl':'ltr'}>{steps.map((step,index)=><li className="notification-step" key={index}><div className="notification-step-art">{step.art}</div><p className="notification-step-copy"><span className="notification-step-number">{index+1}</span><span>{step.label}</span></p></li>)}</ol>
   </>:<div className="permission-guide" dir={lang==='ar'?'rtl':'ltr'}><PermissionArtwork allow={allow} caption={t('رسم توضيحي — تختلف نافذة الإذن حسب المتصفح','Illustration — permission prompts vary by browser')}/><p className="permission-hint">{t('اضغط «السماح»','Select “Allow”')}</p></div>}
  </details>
-}
-
-export function NotificationHelp({lang,device}:{lang:AppLocale;device:GuideDevice}){
- const t=(ar:string,en:string)=>translate(lang,ar,en);
- const browserPrompt=device==='desktop'||device==='android';
- const instruction=browserPrompt
-  ?t('إذا ظهرت نافذة الإذن، اضغط «السماح». إذا كانت الإشعارات محظورة، اسمح بها من إعدادات الموقع في المتصفح.','If the browser asks, select “Allow”. If notifications are blocked, allow this site in browser settings.')
-  :device==='ios-browser'
-   ?t('في Safari على الآيفون، أضف دقّة إلى الشاشة الرئيسية ثم افتح نفس الطلب هناك.','On iPhone Safari, add Daqqa to the Home Screen and reopen this same order there.')
-   :t('على الآيفون، افتح دقّة من الشاشة الرئيسية وتابع نفس الطلب.','On iPhone, open Daqqa from the Home Screen and resume the same order.');
- return <div className="notification-help-body" dir={lang==='ar'?'rtl':'ltr'}>
-  {browserPrompt&&<div className="notification-help-main">
-   <PermissionArtwork allow={t('السماح','Allow')} caption={t('رسم توضيحي لنافذة إذن المتصفح','Illustration — browser permission prompt')}/>
-   <p className="notification-help-instruction">{instruction}</p>
-  </div>}
-  {!browserPrompt&&<p className="notification-help-instruction">{instruction}</p>}
-  <p className="notification-help-secondary">{t('قد يخفي الوضع الصامت أو التركيز / عدم الإزعاج التنبيه أو صوته. تظل متابعة الطلب متاحة هنا أو على شاشة الاستلام.','Silent mode or Focus / Do Not Disturb may hide the alert or its sound. Order tracking remains available here or on the pickup display.')}</p>
- </div>;
 }
 
 export function OrderResumeHint({lang}:{lang:AppLocale}){

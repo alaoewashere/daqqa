@@ -8,8 +8,8 @@ import OrderReview from './order-review';
 import ScanOrder from './scan-order';
 
 export default function Customer({initial,token}:{initial:CustomerOrder;token:string}){
- const [order,setOrder]=useState(initial),[lang,setLang]=useState<AppLocale>('ar'),[offline,setOffline]=useState(false),[ended,setEnded]=useState(false),[sound,setSound]=useState(false);
- const audio=useRef<AudioContext|null>(null),latest=useRef(initial),etag=useRef('');
+ const [order,setOrder]=useState(initial),[lang,setLang]=useState<AppLocale>('ar'),[offline,setOffline]=useState(false),[ended,setEnded]=useState(false);
+ const latest=useRef(initial),etag=useRef('');
  const t=(ar:string,en:string)=>translate(lang,ar,en);
 
  useEffect(()=>{document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.documentElement.lang=lang},[lang]);
@@ -28,13 +28,6 @@ export default function Customer({initial,token}:{initial:CustomerOrder;token:st
      const fresh:CustomerOrder=await response.json();
      etag.current=response.headers.get('etag')||'';
      if(fresh.version>latest.current.version){
-      if(fresh.status==='ready'&&latest.current.status!=='ready'&&audio.current?.state==='running'){
-       const context=audio.current,oscillator=context.createOscillator(),gain=context.createGain();
-       oscillator.connect(gain);gain.connect(context.destination);
-       oscillator.frequency.setValueAtTime(740,context.currentTime);oscillator.frequency.setValueAtTime(988,context.currentTime+.18);
-       gain.gain.setValueAtTime(.15,context.currentTime);gain.gain.exponentialRampToValueAtTime(.001,context.currentTime+.7);
-       oscillator.start();oscillator.stop(context.currentTime+.7);navigator.vibrate?.([150,100,150]);
-      }
       latest.current=fresh;setOrder(fresh);
      }
     }
@@ -45,11 +38,6 @@ export default function Customer({initial,token}:{initial:CustomerOrder;token:st
   timer=setTimeout(tick,1500);
   return()=>{stopped=true;controller.abort();clearTimeout(timer)};
  },[token]);
-
- async function enableSound(){
-  try{audio.current??=new AudioContext();await audio.current.resume();setSound(audio.current.state==='running')}
-  catch{setSound(false)}
- }
 
  const ready=order.status==='ready',done=terminal(order.status)||ended;
  return <main className="customer-only">
@@ -68,10 +56,6 @@ export default function Customer({initial,token}:{initial:CustomerOrder;token:st
    </div>
    {order.status==='collected'?<OrderReview token={token} lang={lang} cafe={lang==='ar'?order.cafe_name_ar:order.cafe_name}/>:<Mascot shirt={order.shirt_text} ready={ready}/>}
    {!done&&<NotifyButton token={token} lang={lang}/>}
-   {!done&&<section className="notification-sound">
-    <p>{t('يعمل الصوت فقط عندما تبقى هذه الصفحة مفتوحة، وهو منفصل عن الإشعارات.','Sound plays only while this page is open. It is separate from push notifications.')}</p>
-    <button className="button full notification-sound-button" disabled={sound} onClick={enableSound}>{sound?t('الصوت مفعّل لهذه الصفحة','Sound enabled for this page'):t('تفعيل صوت التنبيه','Enable alert sound')}</button>
-   </section>}
    {offline&&<p className="notification-offline" role="status">{t('الاتصال انقطع. نحاول الاتصال مجددًا…','Connection lost. Reconnecting…')}</p>}
    {done&&<p className="notification-fallback">{t('تگدر تتابع طلبك هنا أو على شاشة الاستلام','Track your order here or on the pickup display')}</p>}
    <div id="scan-order"><ScanOrder lang={lang}/></div>
